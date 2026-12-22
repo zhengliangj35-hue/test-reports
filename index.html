@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer">
+<title>测试报告中心</title>
+<style>
+:root{--ink:#152e36;--muted:#53686f;--line:#d6e1df;--green:#006d59;--mint:#eaf6f0}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;color:var(--ink);background:#fcfdfc;font:16px/1.55 system-ui,"Microsoft YaHei","PingFang SC",sans-serif}
+main,header,footer{width:min(1050px,90%);margin:auto}
+header,footer,.head,.toolbar,.brand,.search,.tagline,.go{display:flex;align-items:center;gap:12px}
+header,footer,.head,.toolbar{justify-content:space-between}
+header{border-bottom:1px solid var(--line);padding:22px 0 17px}
+.brand{font-weight:750;letter-spacing:.06em;font-size:17px;gap:9px}
+.brand svg{width:27px;height:30px}
+.tagline,.meta,#count,footer,.empty p{font-size:14px;color:var(--muted)}
+.tagline{font:600 12px/1.5 Arial,sans-serif;letter-spacing:.15em}
+h1,h2,p{margin:0}
+h1{font-size:clamp(28px,4.3vw,42px);line-height:1.2;letter-spacing:-.04em;margin:36px 0 22px}
+h2{font-size:21px}
+h1,.meta,.project-name,.project-key{overflow-wrap:anywhere}
+#home{display:inline-block;color:var(--green);font-size:15px;margin-top:25px}
+#home:not([hidden])+h1{margin-top:9px}
+#home:hover,.card-links a:hover{text-decoration:underline;text-underline-offset:4px}
+#projects{margin-top:32px}
+#projects .head{justify-content:flex-start}
+#projectCount{font-size:14px;color:var(--muted)}
+#cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(275px,100%),1fr));gap:14px;margin-top:15px}
+.card{border:1px solid var(--line);border-radius:11px;padding:17px 20px 8px;background:white;display:flex;flex-direction:column}
+.project-name{font-weight:700;font-size:18px;margin:0 0 4px}
+.card .meta{margin-bottom:14px}
+.card-links{border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px;color:var(--green);font-weight:600;margin-top:auto;flex-wrap:wrap}
+.card-links a{padding:10px 0}
+.project-key{display:block;color:var(--green);font-weight:500;font-size:13px;margin-bottom:3px}
+#latest{position:relative;background:#063f3a;color:white;padding:30px 34px;border-radius:14px;isolation:isolate;overflow:hidden}
+.art{position:absolute;z-index:-1;right:0;bottom:0;height:100%;width:40%;opacity:.72}
+#latest .eyebrow{display:flex;gap:9px;align-items:center;color:#aff3d1;font-size:14px;font-weight:600}
+.eyebrow:before{content:"";border-radius:50%;background:#9aefc1;width:8px;height:8px}
+#latest h2{font-size:clamp(21px,2.8vw,29px);line-height:1.45;margin:9px 0 6px;max-width:78%;overflow-wrap:anywhere}
+#latest .meta{color:#c3dcd6;max-width:78%}
+a{text-decoration:none;color:inherit}
+a:focus-visible,button:focus-visible{outline:3px solid #008ac3;outline-offset:4px}
+.go{font-weight:650;color:#073a34;font-size:15px;background:#baf6d5;padding:10px 17px;width:fit-content;border-radius:7px;margin-top:23px;transition:background .15s}
+.go:hover{background:#e3ffed}
+.go svg,.arrow{width:20px;height:20px;flex:none}
+.toolbar{margin:38px 0 15px;gap:14px;flex-wrap:wrap}
+.filters{display:flex;align-items:center;gap:10px;max-width:100%}
+select{height:44px;width:165px;font:inherit;font-size:15px;color:var(--ink);background:white;border:1px solid #bbcfc9;border-radius:7px;padding:0 11px;text-overflow:ellipsis}
+select:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+.search{border:1px solid #bbcfc9;background:white;gap:8px;padding:0 12px;border-radius:7px;color:var(--muted);width:min(330px,100%);min-height:42px}
+.search:focus-within{box-shadow:0 0 0 3px #deefe9;border-color:var(--green)}
+.search svg{width:19px;flex:none}
+input{color:var(--ink);font:inherit;font-size:15px;background:transparent;outline:none;width:100%;min-width:0;border:0;padding:9px 0}
+input::placeholder{color:#5d7478}
+ol{margin:0;list-style:none;padding:0;border-top:1px solid #99b4ae}
+li{border-bottom:1px solid var(--line)}
+.row{display:grid;grid-template-columns:176px 1fr auto;gap:24px;align-items:center;padding:19px 14px;transition:background .15s}
+.row:hover,.row:focus-visible{background:var(--mint)}
+.row:focus-visible{outline-offset:-2px}
+.row:hover .title,.row:hover .arrow{color:var(--green)}
+.title{font-size:16px;font-weight:620;overflow-wrap:anywhere;min-width:0}
+.meta,footer,#count{font-variant-numeric:tabular-nums}
+.time{font:500 15px/1.5 Consolas,monospace}
+.version{display:block;font-weight:400;font-size:12px;color:var(--muted);margin-top:3px;letter-spacing:.02em}
+.arrow{color:#43726a}
+.empty{padding:38px 12px;border-block:1px solid var(--line);text-align:center}
+.empty p{margin:7px 0}
+#clear{border:1px solid #b1cfc7;color:var(--green);font:inherit;font-size:15px;background:white;padding:7px 15px;border-radius:7px;margin-top:12px;cursor:pointer}
+footer{font-size:13px;padding:24px 0 34px}
+@media(max-width:670px){
+ header{padding:16px 0}.tagline{font-size:10px}.brand{font-size:15px}h1{margin:26px 0 16px}
+ #latest{padding:21px}.art{display:none}#latest h2,#latest .meta{max-width:100%}.toolbar{margin-top:29px}
+ .row{grid-template-columns:minmax(0,1fr) 20px;gap:6px 12px;padding:15px 6px}
+ .time{font-size:14px}.version{display:inline;margin-left:12px}.title{grid-column:1}.arrow{grid-column:2;grid-row:1/3}
+ .filters{width:100%;flex-direction:column}.search,select{width:100%}input,select{font-size:16px}
+}
+</style>
+</head>
+<body>
+<header>
+ <div class="brand"><svg viewBox="0 0 32 36" fill="none" aria-hidden="true"><path d="M3 4q0-3 3-3h14l9 9v21q0 3-3 3H6q-3 0-3-3Z" fill="#006d59"/><path d="M20 1v9h9" fill="#98e5c0"/><path d="M9 15h13M9 21h13M9 27h6" stroke="white" stroke-width="2.5" stroke-linecap="round"/></svg>测试报告中心</div>
+ <span class="tagline" lang="en">TEST REPORTS</span>
+</header>
+<main>
+ <a id="home" hidden>← 全部项目</a>
+ <h1 id="heading">全部测试报告</h1>
+ <noscript>请启用浏览器的 JavaScript 功能以查看历史报告。</noscript>
+ <section id="latest" aria-labelledby="latestName" hidden>
+  <svg class="art" viewBox="0 0 340 220" preserveAspectRatio="xMaxYMid slice" fill="none" aria-hidden="true">
+   <defs><pattern id="dots" width="15" height="15" patternUnits="userSpaceOnUse"><circle cx="5" cy="5" r="1" fill="#8bdab8" opacity=".4"/></pattern></defs>
+   <path fill="url(#dots)" d="M90 0h250v220H90z"/>
+   <g transform="translate(178 49) rotate(-12 54 67)" stroke="#7fd8b4" stroke-width="1.3">
+    <rect x="25" y="11" width="103" height="134" rx="10" fill="#0b544b" transform="rotate(22 77 78)"/>
+    <rect x="13" y="4" width="103" height="134" rx="10" fill="#0b6252" transform="rotate(11 65 71)"/>
+    <rect width="103" height="134" rx="10" fill="#0f4c42"/>
+    <path d="M18 21h35m-35 10h64" stroke-width="3" stroke-linecap="round"/>
+    <g stroke="#b8f5d6" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.3">
+     <path d="m17 57 4 4 7-9m-11 27 4 4 7-9m-11 27 4 4 7-9"/>
+     <path d="M38 57h46M38 79h34m-34 22h42"/>
+    </g>
+   </g>
+  </svg>
+  <div class="eyebrow" id="scope">全站最新报告</div>
+  <h2 id="latestName"></h2>
+  <p class="meta" id="latestDate"></p>
+  <a class="go" id="openLatest">查看最新报告<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
+ </section>
+ <section id="projects" aria-labelledby="projectHeading" hidden>
+  <div class="head"><h2 id="projectHeading">按项目查看</h2><span id="projectCount"></span></div>
+  <div id="cards"></div>
+ </section>
+ <section aria-labelledby="archive">
+  <div class="toolbar">
+   <div class="head"><h2 id="archive">历史报告</h2><span id="count" role="status"></span></div>
+   <div class="filters" id="searchBox" hidden>
+   <select id="projectFilter" aria-label="筛选历史报告的项目" hidden><option value="">全部项目</option></select>
+   <label class="search">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg>
+    <input id="search" type="search" aria-label="搜索项目、标题、日期或编号" placeholder="搜索项目、标题、日期或编号" autocomplete="off">
+   </label>
+   </div>
+  </div>
+  <ol id="reports" hidden></ol>
+  <div class="empty" id="empty" hidden>
+   <h2 id="message">暂无报告</h2>
+   <p id="detail">首份报告发布后会在这里显示。</p>
+   <button type="button" id="clear" hidden>清除筛选</button>
+  </div>
+ </section>
+</main>
+<footer id="hint" hidden>“最新报告”链接会随发布自动更新。要分享指定版本，请复制历史报告中的链接。</footer>
+<script type="application/json" id="report-data">{"project":null,"home":"./index.html","latest":"./latest/index.html","reports":[]}</script>
+<script>
+(function(){
+ "use strict";
+ const el=id=>document.getElementById(id);
+ const norm=value=>String(value).normalize("NFKC").toLowerCase().trim();
+ const raw=el("report-data").textContent.trim();
+ let data;
+ try{
+   data=JSON.parse(raw);
+   const safePath=value=>typeof value==="string" && value.length>0 && !/[\\\u0000-\u001f]/.test(value) && !value.startsWith("/") && !value.startsWith("//") && !/^[a-z][a-z0-9+.-]*:/i.test(value) && !/[?#]/.test(value);
+   if(!data || typeof data!=="object" || !Array.isArray(data.reports) || !(data.project===null || typeof data.project==="string") || !safePath(data.home) || !safePath(data.latest))throw Error();
+   if(!data.reports.every(item=>item && typeof item.id==="string" && /^\d{4}-\d{2}-\d{2}-\d{4}(?:-\d+)?$/.test(item.id) && typeof item.title==="string" && typeof item.project==="string" && safePath(item.href) && safePath(item.history) && safePath(item.latest)))throw Error();
+ }catch(error){
+   el("message").textContent="报告列表加载失败";
+   el("detail").textContent="请检查生成的报告索引。";
+   el("empty").hidden=false;
+   return;
+ }
+ const reports=data.reports.map(item=>{
+   const id=item.id;
+   const title=String(item.title||"").trim()||"测试报告";
+   const when=id.slice(0,10)+" "+id.slice(11,13)+":"+id.slice(13,15);
+   const version=id.length>15?"同分钟第 "+Number(id.slice(16))+" 份":"";
+   return {id,title,project:item.project,href:item.href,history:item.history,latest:item.latest,when,version,search:norm([title,item.project,id,when].join(" "))};
+ });
+ const isProject=data.project!==null;
+ const projectName=isProject?data.project:"";
+ if(isProject){
+   el("home").hidden=false;
+   el("home").setAttribute("href",data.home);
+   el("heading").textContent=projectName+" · 测试报告";
+   el("scope").textContent=projectName+" 最新报告";
+ }else{
+   el("projects").hidden=!reports.length;
+ }
+ if(!reports.length){
+   el("empty").hidden=false;
+   el("count").textContent="共 0 份";
+   if(isProject){
+     el("message").textContent="该项目暂无报告";
+     el("detail").textContent="发布首份报告后会在这里显示。";
+   }
+   return;
+ }
+ const projectNames=[...new Set(reports.map(report=>report.project))];
+ if(!isProject){
+   const cards=el("cards");
+   projectNames.forEach(name=>{
+     const entries=reports.filter(report=>report.project===name);
+     const newest=entries[0];
+     const card=document.createElement("article");
+     card.className="card";
+     const title=document.createElement("h3");
+     title.className="project-name";
+     title.textContent=name;
+     const meta=document.createElement("p");
+     meta.className="meta";
+     meta.textContent=entries.length+" 份报告 · 最近更新 "+newest.when+(newest.version?" · "+newest.version:"");
+     const actions=document.createElement("div");
+     actions.className="card-links";
+     const history=document.createElement("a");
+     history.href=newest.history;
+     history.textContent="查看历史";
+     const latest=document.createElement("a");
+     latest.href=newest.latest;
+     latest.textContent="最新报告 ↗";
+     actions.append(history,latest);
+     card.append(title,meta,actions);
+     cards.appendChild(card);
+   });
+   el("projectCount").textContent=projectNames.length+" 个项目";
+ }
+ const latest=reports[0];
+ el("latestName").textContent=latest.title;
+ el("latestDate").textContent=latest.when+(latest.version?" · "+latest.version:"");
+ el("openLatest").setAttribute("href",data.latest);
+ el("latest").hidden=el("searchBox").hidden=el("hint").hidden=false;
+ const filter=el("projectFilter");
+ if(!isProject && projectNames.length>1){
+   projectNames.forEach(name=>{
+     const option=document.createElement("option");
+     option.value=name;
+     option.textContent=name;
+     filter.appendChild(option);
+   });
+   filter.hidden=false;
+ }
+ const rows=reports.map(report=>{
+   const li=document.createElement("li");
+   const link=document.createElement("a");
+   link.className="row";
+   link.setAttribute("href",report.href);
+   const meta=document.createElement("span");
+   meta.className="meta";
+   const time=document.createElement("time");
+   time.className="time";
+   time.dateTime=report.when.replace(" ","T");
+   time.textContent=report.when;
+   meta.appendChild(time);
+   if(report.version){
+     const version=document.createElement("span");
+     version.className="version";
+     version.textContent=report.version;
+     meta.appendChild(version);
+   }
+   const title=document.createElement("span");
+   title.className="title";
+   title.textContent=isProject?report.title:report.project+" · "+report.title;
+   const arrow=document.createElement("span");
+   arrow.className="arrow";
+   arrow.setAttribute("aria-hidden","true");
+   arrow.textContent="↗";
+   link.append(meta,title,arrow);
+   li.appendChild(link);
+   return li;
+ });
+ const list=el("reports"),search=el("search");
+ function render(){
+   const query=norm(search.value);
+   const tokens=query.split(/\s+/);
+   const selected=filter.value;
+   const shown=rows.filter((row,index)=>(!selected || reports[index].project===selected) && tokens.every(token=>reports[index].search.includes(token)));
+   list.replaceChildren(...shown);
+   list.hidden=!shown.length;
+   const filtered=!!query || !!selected;
+   el("count").textContent=filtered?"找到 "+shown.length+" 份，共 "+reports.length+" 份":"共 "+reports.length+" 份";
+   el("empty").hidden=el("clear").hidden=shown.length>0;
+   if(!shown.length){
+     el("message").textContent="未找到匹配的报告";
+     el("detail").textContent="请调整项目筛选，或换个标题、日期试试。";
+   }
+ }
+ search.addEventListener("input",render);
+ filter.addEventListener("change",render);
+ el("clear").addEventListener("click",()=>{search.value="";filter.value="";render();search.focus()});
+ render();
+})();
+</script>
+</body>
+</html>
