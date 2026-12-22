@@ -133,7 +133,7 @@ footer{font-size:13px;padding:24px 0 34px}
  </section>
 </main>
 <footer id="hint" hidden>“最新报告”链接会随发布自动更新。要分享指定版本，请复制历史报告中的链接。</footer>
-<script type="application/json" id="report-data">{"project":"AINOTE X5 Pro","home":"../../index.html","latest":"./latest/index.html","reports":[{"id":"2026-12-22-1714","title":"AINOTE X5 Pro · 英文文案校对","project":"AINOTE X5 Pro","href":"reports/2026-12-22-1714/index.html","history":"./index.html","latest":"./latest/index.html"}]}</script>
+<script type="application/json" id="report-data">{"project":"AINOTE X5 Pro","module":null,"home":"../../index.html","latest":"latest/index.html","reports":[{"id":"2026-12-22-1714","title":"AINOTE X5 Pro · 英文文案校对","project":"AINOTE X5 Pro","module":"综合","href":"reports/2026-12-22-1714/index.html","history":"index.html","latest":"latest/index.html","moduleHistory":"modules/%E7%BB%BC%E5%90%88/index.html","moduleLatest":"modules/%E7%BB%BC%E5%90%88/latest/index.html"}]}</script>
 <script>
 (function(){
  "use strict";
@@ -144,8 +144,8 @@ footer{font-size:13px;padding:24px 0 34px}
  try{
    data=JSON.parse(raw);
    const safePath=value=>typeof value==="string" && value.length>0 && !/[\\\u0000-\u001f]/.test(value) && !value.startsWith("/") && !value.startsWith("//") && !/^[a-z][a-z0-9+.-]*:/i.test(value) && !/[?#]/.test(value);
-   if(!data || typeof data!=="object" || !Array.isArray(data.reports) || !(data.project===null || typeof data.project==="string") || !safePath(data.home) || !safePath(data.latest))throw Error();
-   if(!data.reports.every(item=>item && typeof item.id==="string" && /^\d{4}-\d{2}-\d{2}-\d{4}(?:-\d+)?$/.test(item.id) && typeof item.title==="string" && typeof item.project==="string" && safePath(item.href) && safePath(item.history) && safePath(item.latest)))throw Error();
+   if(!data || typeof data!=="object" || !Array.isArray(data.reports) || !(data.project==null || typeof data.project==="string") || !(data.module==null || typeof data.module==="string") || !safePath(data.home) || !safePath(data.latest))throw Error();
+   if(!data.reports.every(item=>item && typeof item.id==="string" && /^\d{4}-\d{2}-\d{2}-\d{4}(?:-\d+)?$/.test(item.id) && typeof item.title==="string" && typeof item.project==="string" && typeof (item.module||"综合")==="string" && safePath(item.href) && safePath(item.history) && safePath(item.latest) && (!item.moduleHistory || safePath(item.moduleHistory)) && (!item.moduleLatest || safePath(item.moduleLatest))))throw Error();
  }catch(error){
    el("message").textContent="报告列表加载失败";
    el("detail").textContent="请检查生成的报告索引。";
@@ -157,15 +157,17 @@ footer{font-size:13px;padding:24px 0 34px}
    const title=String(item.title||"").trim()||"测试报告";
    const when=id.slice(0,10)+" "+id.slice(11,13)+":"+id.slice(13,15);
    const version=id.length>15?"同分钟第 "+Number(id.slice(16))+" 份":"";
-   return {id,title,project:item.project,href:item.href,history:item.history,latest:item.latest,when,version,search:norm([title,item.project,id,when].join(" "))};
+   return {id,title,project:item.project,module:item.module||"综合",href:item.href,history:item.history,latest:item.latest,moduleHistory:item.moduleHistory||item.history,moduleLatest:item.moduleLatest||item.latest,when,version,search:norm([title,item.project,item.module||"综合",id,when].join(" "))};
  });
  const isProject=data.project!==null;
+ const isModule=data.module!=null;
  const projectName=isProject?data.project:"";
  if(isProject){
    el("home").hidden=false;
    el("home").setAttribute("href",data.home);
-   el("heading").textContent=projectName+" · 测试报告";
-   el("scope").textContent=projectName+" 最新报告";
+   el("heading").textContent=projectName+(isModule?" · "+data.module:"")+" · 测试报告";
+   el("scope").textContent=projectName+(isModule?" · "+data.module:"")+" 最新报告";
+   if(!isModule){el("projectHeading").textContent="按模块查看";el("projects").hidden=!reports.length;}
  }else{
    el("projects").hidden=!reports.length;
  }
@@ -173,38 +175,41 @@ footer{font-size:13px;padding:24px 0 34px}
    el("empty").hidden=false;
    el("count").textContent="共 0 份";
    if(isProject){
-     el("message").textContent="该项目暂无报告";
+     el("message").textContent=isModule?"该模块暂无报告":"该项目暂无报告";
      el("detail").textContent="发布首份报告后会在这里显示。";
    }
    return;
  }
  const projectNames=[...new Set(reports.map(report=>report.project))];
- if(!isProject){
+ if(!isModule){
    const cards=el("cards");
-   projectNames.forEach(name=>{
-     const entries=reports.filter(report=>report.project===name);
+   const groups=isProject
+     ? [...new Set(reports.map(report=>report.module))].map(name=>({name,entries:reports.filter(report=>report.module===name)}))
+     : projectNames.map(name=>({name,entries:reports.filter(report=>report.project===name)}));
+   groups.forEach(group=>{
+     const entries=group.entries;
      const newest=entries[0];
      const card=document.createElement("article");
      card.className="card";
      const title=document.createElement("h3");
      title.className="project-name";
-     title.textContent=name;
+     title.textContent=group.name;
      const meta=document.createElement("p");
      meta.className="meta";
      meta.textContent=entries.length+" 份报告 · 最近更新 "+newest.when+(newest.version?" · "+newest.version:"");
      const actions=document.createElement("div");
      actions.className="card-links";
      const history=document.createElement("a");
-     history.href=newest.history;
-     history.textContent="查看历史";
+     history.href=isProject?newest.moduleHistory:newest.history;
+     history.textContent=isProject?"查看模块":"查看项目";
      const latest=document.createElement("a");
-     latest.href=newest.latest;
-     latest.textContent="最新报告 ↗";
+     latest.href=isProject?newest.moduleLatest:newest.latest;
+     latest.textContent=(isProject?"模块最新":"项目最新")+" ↗";
      actions.append(history,latest);
      card.append(title,meta,actions);
      cards.appendChild(card);
    });
-   el("projectCount").textContent=projectNames.length+" 个项目";
+   el("projectCount").textContent=groups.length+(isProject?" 个模块":" 个项目");
  }
  const latest=reports[0];
  el("latestName").textContent=latest.title;
@@ -241,7 +246,7 @@ footer{font-size:13px;padding:24px 0 34px}
    }
    const title=document.createElement("span");
    title.className="title";
-   title.textContent=isProject?report.title:report.project+" · "+report.title;
+   title.textContent=isModule?report.title:isProject?report.module+" · "+report.title:report.project+" · "+report.module+" · "+report.title;
    const arrow=document.createElement("span");
    arrow.className="arrow";
    arrow.setAttribute("aria-hidden","true");
