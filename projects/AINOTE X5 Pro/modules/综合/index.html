@@ -28,10 +28,10 @@ aside.sidebar{position:sticky;top:0;height:100vh;display:flex;flex-direction:col
 .brand-center{display:block;margin-top:14px;padding:12px 14px;font-size:13.5px;font-weight:650;color:#c9d8f5;background:rgba(255,255,255,.06);border:1px solid var(--sidebar-line);border-radius:12px}
 .nav-label{font:700 11px/1.5 Arial,sans-serif;letter-spacing:.14em;color:#6f86b8;margin:26px 8px 8px;text-transform:uppercase}
 .nav{display:flex;flex-direction:column;gap:3px}
-.nav a{display:flex;align-items:center;gap:11px;padding:11px 13px;border-radius:11px;font-size:14.5px;font-weight:600;color:#c4d2ee;transition:background .15s,color .15s}
-.nav a:hover{background:rgba(255,255,255,.07);color:#fff}
-.nav a.active{background:linear-gradient(90deg,rgba(77,125,255,.28),rgba(77,125,255,.08));color:#fff;box-shadow:inset 0 0 0 1px rgba(107,155,255,.25)}
-.nav a svg{width:19px;height:19px;flex:none;opacity:.85}
+.nav button{display:flex;align-items:center;gap:11px;width:100%;padding:11px 13px;border-radius:11px;font-size:14.5px;font-weight:600;color:#c4d2ee;background:transparent;border:0;cursor:pointer;text-align:left;font-family:inherit;transition:background .15s,color .15s}
+.nav button:hover{background:rgba(255,255,255,.07);color:#fff}
+.nav button.active{background:linear-gradient(90deg,rgba(77,125,255,.28),rgba(77,125,255,.08));color:#fff;box-shadow:inset 0 0 0 1px rgba(107,155,255,.25)}
+.nav button svg{width:19px;height:19px;flex:none;opacity:.85}
 .nav-count{margin-left:auto;font-size:12px;color:#7f97c6;background:rgba(255,255,255,.1);padding:1px 8px;border-radius:999px}
 .side-projects{margin-top:8px;display:flex;flex-direction:column;gap:3px;flex:1;overflow-y:auto}
 .side-project{display:flex;align-items:center;gap:10px;padding:9px 13px;border-radius:10px;font-size:14px;font-weight:600;color:#c4d2ee;transition:background .15s,color .15s}
@@ -45,6 +45,8 @@ main{width:min(1080px,100%);margin:0 auto;padding:36px 44px 60px;min-width:0}
 main,header,footer{display:block}
 h1,h2,p{margin:0}
 .page-head{margin-bottom:28px}
+.view{animation:fadein .25s ease}
+@keyframes fadein{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 .crumbs{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin-bottom:14px}
 .crumbs a{color:var(--muted);font-weight:600;transition:color .15s}
 .crumbs a:hover{color:var(--blue)}
@@ -204,14 +206,14 @@ footer{font-size:13px;padding:36px 0 8px;color:#8a9ab2;overflow-wrap:anywhere}
 
   <div class="nav-label">导航</div>
   <nav class="nav">
-   <a href="#" class="active" id="navAll">
+   <button type="button" class="active" id="navAll">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9.5 12 3l9 6.5V21H3z"/><path d="M9 21v-6h6v6"/></svg>
     全部报告<span class="nav-count" id="navAllCount">0</span>
-   </a>
-   <a href="#archive" id="navHistory">
+   </button>
+   <button type="button" id="navHistory">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
-    历史报告
-   </a>
+    历史报告<span class="nav-count" id="navHistoryCount">0</span>
+   </button>
   </nav>
 
   <div class="nav-label">项目</div>
@@ -228,6 +230,7 @@ footer{font-size:13px;padding:36px 0 8px;color:#8a9ab2;overflow-wrap:anywhere}
   </div>
   <noscript>请启用浏览器的 JavaScript 功能以查看历史报告。</noscript>
 
+  <div class="view" id="viewOverview">
   <section class="stats" id="stats" hidden>
    <div class="stat"><span class="k"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>报告总数</span><span class="v" id="statTotal">0<small>份</small></span></div>
    <div class="stat"><span class="k"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>项目数</span><span class="v" id="statProjects">0<small>个</small></span></div>
@@ -259,7 +262,9 @@ footer{font-size:13px;padding:36px 0 8px;color:#8a9ab2;overflow-wrap:anywhere}
    <div class="section-head"><h2 id="projectHeading">按项目查看</h2><span class="count-chip" id="projectCount"></span></div>
    <div id="cards"></div>
   </section>
+  </div>
 
+  <div class="view" id="viewHistory" hidden>
   <section aria-labelledby="archive">
    <div class="toolbar">
     <div class="section-head"><h2 id="archive">历史报告</h2><span class="count-chip" id="count" role="status"></span></div>
@@ -278,6 +283,7 @@ footer{font-size:13px;padding:36px 0 8px;color:#8a9ab2;overflow-wrap:anywhere}
     <button type="button" id="clear" hidden>清除筛选</button>
    </div>
   </section>
+  </div>
   <footer id="hint" hidden>“最新报告”链接会随发布自动更新。要分享指定版本，请复制历史报告中的链接。</footer>
  </main>
 </div>
@@ -332,18 +338,17 @@ footer{font-size:13px;padding:36px 0 8px;color:#8a9ab2;overflow-wrap:anywhere}
      el("scope").textContent=projectName+" 最新报告";
      el("projectHeading").textContent="按模块查看";
      el("projects").hidden=!reports.length;
-     el("navAll").classList.remove("active");
    }
  }else{
    const cur=document.createElement("span");cur.className="cur";cur.textContent="全部报告";crumbs.appendChild(cur);
    el("projects").hidden=!reports.length;
  }
- // 导航真实链接
+ // 导航真实链接（改为视图切换）
  const navAll=el("navAll");
- navAll.setAttribute("href",data.home);
- if(isProject){navAll.classList.remove("active");}
  const navHistory=el("navHistory");
- navHistory.setAttribute("href",data.home+"#archive");
+ // 高亮状态：项目页/模块页时高亮"全部报告"，否则默认"全部报告"
+ // 侧边栏高亮由视图切换逻辑统一管理
+
  if(!reports.length){
    el("empty").hidden=false;
    el("count").textContent="共 0 份";
@@ -361,6 +366,7 @@ footer{font-size:13px;padding:36px 0 8px;color:#8a9ab2;overflow-wrap:anywhere}
  el("statLatest").textContent=latest.when;
  el("stats").hidden=false;
  el("navAllCount").textContent=reports.length;
+ el("navHistoryCount").textContent=reports.length;
  // 侧边栏项目列表
  const sideList=el("sideProjects");
  projectNames.forEach(name=>{
@@ -481,6 +487,26 @@ footer{font-size:13px;padding:36px 0 8px;color:#8a9ab2;overflow-wrap:anywhere}
  filter.addEventListener("change",render);
  el("clear").addEventListener("click",()=>{search.value="";filter.value="";render();search.focus()});
  render();
+ // ===== 视图切换：全部报告（概览） / 历史报告（列表） =====
+ const viewOverview=el("viewOverview");
+ const viewHistory=el("viewHistory");
+ function setView(which){
+   const isOverview=which==="overview";
+   navAll.classList.toggle("active",isOverview);
+   navHistory.classList.toggle("active",!isOverview);
+   viewOverview.hidden=!isOverview;
+   viewHistory.hidden=isOverview;
+   // 切换标题（面包屑保持层级不变）
+   if(isOverview){
+     el("heading").textContent=projectName+(isModule?" · "+data.module:"")+" · 测试报告";
+   }else{
+     el("heading").textContent="历史报告";
+   }
+ }
+ navAll.addEventListener("click",()=>setView("overview"));
+ navHistory.addEventListener("click",()=>setView("history"));
+ // 初始：全部报告视图
+ setView("overview");
 })();
 </script>
 </body>
