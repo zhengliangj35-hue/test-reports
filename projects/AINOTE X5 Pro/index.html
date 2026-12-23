@@ -28,10 +28,10 @@ aside.sidebar{position:sticky;top:0;height:100vh;display:flex;flex-direction:col
 .brand-center{display:block;margin-top:14px;padding:12px 14px;font-size:13.5px;font-weight:650;color:#c9d8f5;background:rgba(255,255,255,.06);border:1px solid var(--sidebar-line);border-radius:12px}
 .nav-label{font:700 11px/1.5 Arial,sans-serif;letter-spacing:.14em;color:#6f86b8;margin:26px 8px 8px;text-transform:uppercase}
 .nav{display:flex;flex-direction:column;gap:3px}
-.nav button{display:flex;align-items:center;gap:11px;width:100%;padding:11px 13px;border-radius:11px;font-size:14.5px;font-weight:600;color:#c4d2ee;background:transparent;border:0;cursor:pointer;text-align:left;font-family:inherit;transition:background .15s,color .15s}
-.nav button:hover{background:rgba(255,255,255,.07);color:#fff}
-.nav button.active{background:linear-gradient(90deg,rgba(77,125,255,.28),rgba(77,125,255,.08));color:#fff;box-shadow:inset 0 0 0 1px rgba(107,155,255,.25)}
-.nav button svg{width:19px;height:19px;flex:none;opacity:.85}
+.nav a{display:flex;align-items:center;gap:11px;width:100%;padding:11px 13px;border-radius:11px;font-size:14.5px;font-weight:600;color:#c4d2ee;background:transparent;border:0;cursor:pointer;text-align:left;transition:background .15s,color .15s}
+.nav a:hover{background:rgba(255,255,255,.07);color:#fff}
+.nav a.active{background:linear-gradient(90deg,rgba(77,125,255,.28),rgba(77,125,255,.08));color:#fff;box-shadow:inset 0 0 0 1px rgba(107,155,255,.25)}
+.nav a svg{width:19px;height:19px;flex:none;opacity:.85}
 .nav-count{margin-left:auto;font-size:12px;color:#7f97c6;background:rgba(255,255,255,.1);padding:1px 8px;border-radius:999px}
 .side-projects{margin-top:8px;display:flex;flex-direction:column;gap:3px;flex:1;overflow-y:auto}
 .side-project{display:flex;align-items:center;gap:10px;padding:9px 13px;border-radius:10px;font-size:14px;font-weight:600;color:#c4d2ee;transition:background .15s,color .15s}
@@ -207,14 +207,14 @@ footer{font-size:13px;padding:36px 0 8px;color:#8a9ab2;overflow-wrap:anywhere}
 
   <div class="nav-label">导航</div>
   <nav class="nav">
-   <button type="button" class="active" id="navAll">
+   <a href="#" class="active" id="navAll">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9.5 12 3l9 6.5V21H3z"/><path d="M9 21v-6h6v6"/></svg>
     全部报告<span class="nav-count" id="navAllCount">0</span>
-   </button>
-   <button type="button" id="navHistory">
+   </a>
+   <a href="#history" id="navHistory">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
     历史报告<span class="nav-count" id="navHistoryCount">0</span>
-   </button>
+   </a>
   </nav>
 
   <div class="nav-label">项目</div>
@@ -488,7 +488,6 @@ footer{font-size:13px;padding:36px 0 8px;color:#8a9ab2;overflow-wrap:anywhere}
  render();
  // ===== 视图切换：全部报告（概览+列表） / 历史报告（纯列表） =====
  const viewOverview=el("viewOverview");
- const listSection=document.querySelector(".report-list");
  function setView(which){
    const isOverview=which==="overview";
    navAll.classList.toggle("active",isOverview);
@@ -504,10 +503,19 @@ footer{font-size:13px;padding:36px 0 8px;color:#8a9ab2;overflow-wrap:anywhere}
      el("archive").textContent="历史报告";
    }
  }
- navAll.addEventListener("click",()=>setView("overview"));
- navHistory.addEventListener("click",()=>setView("history"));
- // 初始：全部报告视图
- setView("overview");
+ if(isProject){
+   // 项目页/模块页：导航项跳回首页（"全部报告"→首页概览，"历史报告"→首页列表视图）
+   navAll.setAttribute("href",data.home);
+   navHistory.setAttribute("href",data.home+"#history");
+   navAll.classList.remove("active");
+   // 项目页标题直接显示项目名，不参与视图切换
+ }else{
+   // 首页：视图切换，支持 #history 直达
+   navAll.addEventListener("click",e=>{e.preventDefault();setView("overview");history.replaceState(null,"","#");});
+   navHistory.addEventListener("click",e=>{e.preventDefault();setView("history");history.replaceState(null,"","#history");});
+   const initHistory=location.hash==="#history";
+   setView(initHistory?"history":"overview");
+ }
 })();
 </script>
 </body>
