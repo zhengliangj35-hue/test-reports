@@ -49,8 +49,45 @@ dialog::backdrop{background:#071d2ed6}dialog .line{margin-bottom:12px}#cap{flex:
 @media(max-width:980px){.columns{display:block}aside,.filters{position:static;max-height:none}aside{margin-bottom:12px}.module,.topic{display:inline-flex;width:auto}.sidefoot br{display:none}.sidefoot{margin-top:8px}article{scroll-margin-top:10px}header,main{padding:0 14px}}
 @media(max-width:640px){.compare{grid-template-columns:1fr}article,.hero,.filters{padding:14px}.numbers{width:100%;gap:3px}.numbers strong{font-size:24px}.numbers span{font-size:12px}.intro{padding:14px 14px 14px 30px}.chosen{margin-left:0}.line{gap:6px}.proof img{height:210px}#info{flex-basis:100%}.meta{flex-basis:100%}.hero{gap:14px}header{margin-top:12px}}
 @media print{aside,.filters,.actions,.editor,#toast,dialog{display:none!important}.columns,.compare{display:block}.answer{max-height:none}article{break-before:auto}body{background:white;color:black}.hero,.hero *{background:white;color:black!important}a{text-decoration:none}.proof{break-inside:avoid}}
+/* Brand navigation shared with the blue report center */
+.report-nav{max-width:1420px;margin:14px auto 0;padding:10px 28px;display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;background:#fff;border:1px solid #d3dfee;border-radius:12px;box-shadow:0 6px 18px rgba(30,70,180,.07);color:#5d7290;font-size:13px}
+.report-crumb,.report-nav-actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.report-brand-dot{width:9px;height:9px;border-radius:50%;background:#4d7dff;box-shadow:0 0 0 4px #eef4ff}
+.report-crumb strong{color:#14264a}
+.report-sep{color:#a9b9d2}
+.report-nav a{color:#2454d9;text-decoration:none;font-weight:700;padding:5px 10px;border-radius:7px}
+.report-nav a:hover{background:#eef4ff}
+.report-back{border:1px solid #b8c9e8;background:#f7faff}
+.report-home{background:#2454d9;color:#fff!important}
+.report-home:hover{background:#12358f!important}
+@media(max-width:640px){.report-nav{margin:10px 12px 0;padding:10px 12px}.report-crumb{flex-basis:100%}.report-nav-actions{width:100%;justify-content:space-between}}
+/* Blue report-center palette */
+:root{--base:#14264a;--muted:#5d7290;--brand:#2454d9;--rule:#e3ebf6;--soft:#eef4ff}
+body{background:#f4f7fc;color:#14264a}
+a{color:#2454d9}
+button,select,input,textarea{border-color:#c7d5ea}
+button:hover,a.proof:hover,select:hover{border-color:#4d7dff}
+.hero{background:linear-gradient(122deg,#12358f 0%,#2454d9 54%,#3f86e6 100%);box-shadow:0 18px 38px rgba(30,70,180,.22)}
+.brand{color:#d8e8ff}
+#env{color:#d8e8ff}
+.briefs{background:#d9e4f2;border-color:#d9e4f2}
+.briefs section{background:#f8fbff}
+aside,.filters,article{border-color:#d9e4f2}
+.module[aria-pressed=true],a.topic.active,.module:hover,.topic:hover{background:#eef4ff;color:#12358f}
+.filters{box-shadow:0 4px 12px rgba(30,70,180,.09)}
+.question{border-left-color:#4d7dff;background:#eef4ff}
+.compare>div:nth-child(2){background:#f2f6ff}
+.advice{background:#edf7ff}
+.editor{background:#f1f6ff}
+.dark{background:#2454d9;border-color:#2454d9}
+.dark:hover{background:#12358f}
+/* Blue status palette */
+:root{--ink:#14264a;--sub:#5d7290;--muted:#5d7290;--line:#e3ebf6;--soft:#eef4ff;--green:#2454d9;--aqua:#4d7dff;--mint:#eef4ff;--amber:#d97706;--sand:#fff5df;--brick:#cf4058;--blush:#fff0f3}
 </style></head>
-<body data-run="6daf1a517665b47847f4"><header><div class="hero"><div><div class="brand">AINOTE　/　真机回归</div><h1>X5 英语版 · AI 服务深度回归</h1><p id="env" class="pre">2026-12-23　10:09–12:20（UTC+8）　·　AINOTE-X5HW　·　Android 15　·　en-US
+<nav class="report-nav" aria-label="报告导航">
+  <div class="report-crumb"><span class="report-brand-dot" aria-hidden="true"></span><span>思必驰测试质量部</span><span class="report-sep">›</span><span>测试报告中心</span><span class="report-sep">›</span><strong>报告详情</strong></div>
+  <div class="report-nav-actions"><a class="report-back" href="../../index.html">← 返回项目报告</a><a class="report-home" href="../../../../index.html">报告中心</a></div>
+</nav><body data-run="6daf1a517665b47847f4"><header><div class="hero"><div><div class="brand">AINOTE　/　真机回归</div><h1>X5 英语版 · AI 服务深度回归</h1><p id="env" class="pre">2026-12-23　10:09–12:20（UTC+8）　·　AINOTE-X5HW　·　Android 15　·　en-US
 固件 AINOTEX5HW_3.4.7_11060908　·　主应用及 AI 助手 4.2.0.26122104-in　·　服务端版本未显示</p></div><div class="numbers"><div><strong>82</strong><span>测试项</span></div><div><strong>65</strong><span>已判定</span></div><div><strong>26</strong><span>失败项</span></div><div><strong>149</strong><span>证据图</span></div></div></div><div class="briefs"><section><h2>同题对照 · 出货进度</h2><p>助手的三个范围都答出 37 个传感器通过检验。AI 搜索按完整标题提问却只引用另一篇笔记。</p><nav><a href="#case-S03">搜索原答 ↗</a><a href="#case-C03">当前笔记 ↗</a><a href="#case-C04">个人数据 ↗</a><a href="#case-C05">智能知识库 ↗</a></nav></section><section><h2>关联待办 · 两次均未取回</h2><p>项目和客户库均能看到待办，约 52 分钟后重问仍未答出时间。周报准确写出 14:00 与 16:00。</p><nav><a href="#case-K14">湿箱检查 ↗</a><a href="#case-K17">交接签字人 ↗</a><a href="#case-W15">周报原文 ↗</a></nav></section><section><h2>服务与语言 · 分开排查</h2><p>Web Data 四次加载异常，DOCX 和 PDF 均要求重新上传。两个知识库重新生成后仍输出中文。</p><nav><a href="#case-A04">联网问答 ↗</a><a href="#case-F02">DOCX ↗</a><a href="#case-F03">PDF ↗</a><a href="#case-K05">项目摘要 ↗</a><a href="#case-K15">客户摘要 ↗</a></nav></section><section><h2>周报 · 已送达一封</h2><p>设备已显示 12/21–12/23 英文周报。收件人确认收到 1 封，邮件时间和正文待核。已恢复每周一 20:00、空邮箱。</p><nav><a href="#case-W11">邮件回执 ↗</a><a href="#case-W13">设备正文 ↗</a><a href="#case-W14">恢复设置 ↗</a></nav></section></div><ul class="intro"><li>以 12 月 21 日 Cedar Harbor 的 11 分 19 秒录音和两条关联待办为依据。82 项含入口、配置、问答和观察，44 次有效提交中含 4 次同题复测。失败项按场景统计，多个场景可能有共同原因。</li><li>AI 搜索按会议名、日期和实际行动提问。请分别核对来源卡和实际答复。卡片上的 “No additional text” 不能证明录音没有转写。独立待办是否属于搜索范围尚未确认，保留为观察。</li><li>本轮排除一次输入转义异常的提交。S01 为早期指令式观察。未测试跨文件提取及 OfficeClaw。图证仅保留相关区域，部分题面在设备上横向滚动，完整提问见各项。复核编辑仅存在当前浏览器，可导出 Markdown。</li></ul></header><main><div class="columns"><aside><h2>按模块查看</h2><button class="module" data-mod="" aria-pressed="true">全部模块 <b>82</b></button><button class="module" data-mod="AI 搜索" aria-pressed="false">AI 搜索 <b>14</b></button><button class="module" data-mod="知识库" aria-pressed="false">知识库 <b>24</b></button><button class="module" data-mod="AI 助手" aria-pressed="false">AI 助手 <b>29</b></button><button class="module" data-mod="AI 周报" aria-pressed="false">AI 周报 <b>15</b></button><h2>同类现象</h2><p class="tiny">同题同范围复测已合并，每项仅统计一次。</p><a href="#group-1" class="topic" id="group-1" data-grp="AI 搜索 · 仅引用其他笔记"><span>AI 搜索 · 仅引用其他笔记</span><b>4</b></a><a href="#group-2" class="topic" id="group-2" data-grp="AI 搜索 · 列出目标笔记却称内容为空"><span>AI 搜索 · 列出目标笔记却称内容为空</span><b>6</b></a><a href="#group-3" class="topic" id="group-3" data-grp="知识库 · 助手未取回关联待办"><span>知识库 · 助手未取回关联待办</span><b>5</b></a><a href="#group-4" class="topic" id="group-4" data-grp="知识库 · 英语版摘要显示中文"><span>知识库 · 英语版摘要显示中文</span><b>2</b></a><a href="#group-5" class="topic" id="group-5" data-grp="AI 助手 · 识别试装方案但未识别客户批准"><span>AI 助手 · 识别试装方案但未识别客户批准</span><b>2</b></a><a href="#group-6" class="topic" id="group-6" data-grp="AI 助手 · Web Data 返回加载异常"><span>AI 助手 · Web Data 返回加载异常</span><b>3</b></a><a href="#group-7" class="topic" id="group-7" data-grp="AI 助手 · 附件解析回到重新上传"><span>AI 助手 · 附件解析回到重新上传</span><b>3</b></a><a href="#group-8" class="topic" id="group-8" data-grp="AI 助手 · 未识别干湿箱处置决定"><span>AI 助手 · 未识别干湿箱处置决定</span><b>2</b></a><a href="#group-9" class="topic" id="group-9" data-grp="知识库 · 未识别已批准的包装方案"><span>知识库 · 未识别已批准的包装方案</span><b>2</b></a><div class="sidefoot">仅在当前浏览器保存复核内容。<br>可导出 Markdown 文件传递给同事。<br>请勿填写账号或敏感信息。</div></aside><section id="work"><div class="filters"><div class="line" id="states"><button class="filter " aria-pressed="true" data-state="">全部 <b>82</b></button><button class="filter FAIL" aria-pressed="false" data-state="FAIL">失败 <b>26</b></button><button class="filter PARTIAL" aria-pressed="false" data-state="PARTIAL">部分验证 <b>6</b></button><button class="filter BLOCKED" aria-pressed="false" data-state="BLOCKED">受阻 <b>1</b></button><button class="filter OBS" aria-pressed="false" data-state="OBS">仅观察 <b>10</b></button><button class="filter PASS" aria-pressed="false" data-state="PASS">通过 <b>39</b></button><button class="filter SKIP" aria-pressed="false" data-state="SKIP">跳过 <b>0</b></button></div><div class="line">
 <input type="search" id="find" aria-label="搜索记录" placeholder="搜编号、问句、原答、依据或备注">
 <select id="reviewFilter" aria-label="按复核状态筛选"><option value="">全部复核状态</option>

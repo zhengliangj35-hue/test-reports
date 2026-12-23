@@ -350,9 +350,46 @@ body:has(dialog[open]){overflow:hidden}
  .copy p,.quote,.qa .quote{font-size:11pt}
  .act{color:inherit}
 }
+/* Brand navigation shared with the blue report center */
+.report-nav{max-width:1420px;margin:14px auto 0;padding:10px 28px;display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;background:#fff;border:1px solid #d3dfee;border-radius:12px;box-shadow:0 6px 18px rgba(30,70,180,.07);color:#5d7290;font-size:13px}
+.report-crumb,.report-nav-actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.report-brand-dot{width:9px;height:9px;border-radius:50%;background:#4d7dff;box-shadow:0 0 0 4px #eef4ff}
+.report-crumb strong{color:#14264a}
+.report-sep{color:#a9b9d2}
+.report-nav a{color:#2454d9;text-decoration:none;font-weight:700;padding:5px 10px;border-radius:7px}
+.report-nav a:hover{background:#eef4ff}
+.report-back{border:1px solid #b8c9e8;background:#f7faff}
+.report-home{background:#2454d9;color:#fff!important}
+.report-home:hover{background:#12358f!important}
+@media(max-width:640px){.report-nav{margin:10px 12px 0;padding:10px 12px}.report-crumb{flex-basis:100%}.report-nav-actions{width:100%;justify-content:space-between}}
+/* Blue report-center palette */
+:root{--base:#14264a;--muted:#5d7290;--brand:#2454d9;--rule:#e3ebf6;--soft:#eef4ff}
+body{background:#f4f7fc;color:#14264a}
+a{color:#2454d9}
+button,select,input,textarea{border-color:#c7d5ea}
+button:hover,a.proof:hover,select:hover{border-color:#4d7dff}
+.hero{background:linear-gradient(122deg,#12358f 0%,#2454d9 54%,#3f86e6 100%);box-shadow:0 18px 38px rgba(30,70,180,.22)}
+.brand{color:#d8e8ff}
+#env{color:#d8e8ff}
+.briefs{background:#d9e4f2;border-color:#d9e4f2}
+.briefs section{background:#f8fbff}
+aside,.filters,article{border-color:#d9e4f2}
+.module[aria-pressed=true],a.topic.active,.module:hover,.topic:hover{background:#eef4ff;color:#12358f}
+.filters{box-shadow:0 4px 12px rgba(30,70,180,.09)}
+.question{border-left-color:#4d7dff;background:#eef4ff}
+.compare>div:nth-child(2){background:#f2f6ff}
+.advice{background:#edf7ff}
+.editor{background:#f1f6ff}
+.dark{background:#2454d9;border-color:#2454d9}
+.dark:hover{background:#12358f}
+/* Blue status palette */
+:root{--ink:#14264a;--sub:#5d7290;--muted:#5d7290;--line:#e3ebf6;--soft:#eef4ff;--green:#2454d9;--aqua:#4d7dff;--mint:#eef4ff;--amber:#d97706;--sand:#fff5df;--brick:#cf4058;--blush:#fff0f3}
 </style>
 </head>
-<body id="top">
+<body id="top"><nav class="report-nav" aria-label="报告导航">
+  <div class="report-crumb"><span class="report-brand-dot" aria-hidden="true"></span><span>思必驰测试质量部</span><span class="report-sep">›</span><span>测试报告中心</span><span class="report-sep">›</span><strong>报告详情</strong></div>
+  <div class="report-nav-actions"><a class="report-back" href="../../index.html">← 返回项目报告</a><a class="report-home" href="../../../../index.html">报告中心</a></div>
+</nav>
 <div class="wrap">
 <header class="mast">
  <div class="wordmark">
