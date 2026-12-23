@@ -6,85 +6,103 @@
 <meta name="robots" content="noindex,nofollow,noarchive">
 <meta name="referrer" content="no-referrer">
 <title>测试报告中心</title>
+
 <style>
-:root{--ink:#152e36;--muted:#53686f;--line:#d6e1df;--green:#006d59;--mint:#eaf6f0}
+:root{--ink:#102b57;--muted:#60738c;--line:#d9e4f2;--blue:#2454d9;--blue-deep:#12358f;--blue-soft:#eef4ff;--cyan:#dff1ff;--white:#fff}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-body{margin:0;color:var(--ink);background:#fcfdfc;font:16px/1.55 system-ui,"Microsoft YaHei","PingFang SC",sans-serif}
-main,header,footer{width:min(1050px,90%);margin:auto}
+body{margin:0;color:var(--ink);background:#f6f9fe;font:16px/1.6 system-ui,"Microsoft YaHei","PingFang SC",sans-serif}
+main,header,footer{width:min(1120px,92%);margin:auto}
 header,footer,.head,.toolbar,.brand,.search,.tagline,.go{display:flex;align-items:center;gap:12px}
 header,footer,.head,.toolbar{justify-content:space-between}
-header{border-bottom:1px solid var(--line);padding:22px 0 17px}
-.brand{font-weight:750;letter-spacing:.06em;font-size:17px;gap:9px}
-.brand svg{width:27px;height:30px}
-.tagline,.meta,#count,footer,.empty p{font-size:14px;color:var(--muted)}
-.tagline{font:600 12px/1.5 Arial,sans-serif;letter-spacing:.15em}
+header{padding:20px 0 16px;border-bottom:1px solid var(--line);background:#fff}
+.brand{gap:12px;min-width:0;font-weight:750}
+.brand img{width:42px;height:42px;object-fit:cover;border-radius:11px;box-shadow:0 6px 15px #2454d928}
+.brand-copy{display:flex;flex-direction:column;line-height:1.18;min-width:0}
+.brand-name{font-size:17px;letter-spacing:.04em;color:var(--blue-deep)}
+.brand-dept{font-size:12px;color:var(--muted);font-weight:600;letter-spacing:.08em;margin-top:4px}
+.brand-divider{width:1px;height:30px;background:var(--line);margin:0 2px}
+.brand-center{font-size:15px;color:#314b70;font-weight:650;white-space:nowrap}
+.tagline,.meta,#count,footer,.empty p{font-size:13px;color:var(--muted)}
+.tagline{font:700 11px/1.5 Arial,sans-serif;letter-spacing:.16em;color:#7d8da6}
 h1,h2,p{margin:0}
-h1{font-size:clamp(28px,4.3vw,42px);line-height:1.2;letter-spacing:-.04em;margin:36px 0 22px}
+h1{font-size:clamp(30px,4.3vw,44px);line-height:1.18;letter-spacing:-.04em;margin:38px 0 22px;color:#112c5c}
 h2{font-size:21px}
 h1,.meta,.project-name,.project-key{overflow-wrap:anywhere}
-#home{display:inline-block;color:var(--green);font-size:15px;margin-top:25px}
-#home:not([hidden])+h1{margin-top:9px}
+#home{display:inline-block;color:var(--blue);font-size:14px;margin-top:25px}
+#home:not([hidden])+h1{margin-top:10px}
 #home:hover,.card-links a:hover{text-decoration:underline;text-underline-offset:4px}
-#projects{margin-top:32px}
-#projects .head{justify-content:flex-start}
+#projects{margin-top:34px}
+#projects .head{justify-content:flex-start;gap:10px}
 #projectCount{font-size:14px;color:var(--muted)}
-#cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(275px,100%),1fr));gap:14px;margin-top:15px}
-.card{border:1px solid var(--line);border-radius:11px;padding:17px 20px 8px;background:white;display:flex;flex-direction:column}
-.project-name{font-weight:700;font-size:18px;margin:0 0 4px}
+#cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(290px,100%),1fr));gap:16px;margin-top:16px}
+.card{position:relative;border:1px solid var(--line);border-radius:15px;padding:20px 22px 10px 76px;background:#fff;display:flex;flex-direction:column;min-height:132px;box-shadow:0 8px 20px #173b7a0a;transition:transform .16s,box-shadow .16s,border-color .16s}
+.card:hover{transform:translateY(-2px);border-color:#9db8f5;box-shadow:0 12px 28px #173b7a18}
+.card:before{content:"▦";position:absolute;left:22px;top:22px;width:38px;height:38px;display:grid;place-items:center;border-radius:12px;background:var(--blue-soft);color:var(--blue);font-size:21px;font-weight:800}
+.project-name{font-weight:750;font-size:18px;margin:0 0 5px}
 .card .meta{margin-bottom:14px}
-.card-links{border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px;color:var(--green);font-weight:600;margin-top:auto;flex-wrap:wrap}
+.card-links{border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px;color:var(--blue);font-weight:700;margin-top:auto;flex-wrap:wrap}
 .card-links a{padding:10px 0}
-.project-key{display:block;color:var(--green);font-weight:500;font-size:13px;margin-bottom:3px}
-#latest{position:relative;background:#063f3a;color:white;padding:30px 34px;border-radius:14px;isolation:isolate;overflow:hidden}
-.art{position:absolute;z-index:-1;right:0;bottom:0;height:100%;width:40%;opacity:.72}
-#latest .eyebrow{display:flex;gap:9px;align-items:center;color:#aff3d1;font-size:14px;font-weight:600}
-.eyebrow:before{content:"";border-radius:50%;background:#9aefc1;width:8px;height:8px}
-#latest h2{font-size:clamp(21px,2.8vw,29px);line-height:1.45;margin:9px 0 6px;max-width:78%;overflow-wrap:anywhere}
-#latest .meta{color:#c3dcd6;max-width:78%}
-a{text-decoration:none;color:inherit}
-a:focus-visible,button:focus-visible{outline:3px solid #008ac3;outline-offset:4px}
-.go{font-weight:650;color:#073a34;font-size:15px;background:#baf6d5;padding:10px 17px;width:fit-content;border-radius:7px;margin-top:23px;transition:background .15s}
-.go:hover{background:#e3ffed}
+.project-key{display:block;color:var(--blue);font-weight:600;font-size:13px;margin-bottom:3px}
+#latest{position:relative;background:linear-gradient(118deg,#122f82 0%,#2454d9 54%,#2a70d2 100%);color:white;padding:32px 38px;border-radius:18px;isolation:isolate;overflow:hidden;box-shadow:0 18px 38px #183c9628;margin-top:18px}
+.art{position:absolute;z-index:-1;right:0;bottom:0;height:100%;width:42%;opacity:.7}
+#latest .eyebrow{display:flex;gap:9px;align-items:center;color:#cce5ff;font-size:14px;font-weight:700}
+.eyebrow:before{content:"";border-radius:50%;background:#aee2ff;width:8px;height:8px;box-shadow:0 0 0 5px #aee2ff22}
+#latest h2{font-size:clamp(22px,2.8vw,31px);line-height:1.4;margin:10px 0 7px;max-width:78%;overflow-wrap:anywhere}
+#latest .meta{color:#d7e9ff;max-width:78%}
+.hero-note{font-size:13px;color:#c9defb;max-width:78%;margin-top:5px}
+.go{font-weight:700;color:#143881;font-size:15px;background:#d9efff;padding:10px 18px;width:fit-content;border-radius:9px;margin-top:23px;transition:background .15s,transform .15s}
+.go:hover{background:#fff;transform:translateY(-1px)}
 .go svg,.arrow{width:20px;height:20px;flex:none}
-.toolbar{margin:38px 0 15px;gap:14px;flex-wrap:wrap}
+a{text-decoration:none;color:inherit}
+a:focus-visible,button:focus-visible{outline:3px solid #6bb7ff;outline-offset:4px}
+.toolbar{margin:42px 0 16px;gap:14px;flex-wrap:wrap}
 .filters{display:flex;align-items:center;gap:10px;max-width:100%}
-select{height:44px;width:165px;font:inherit;font-size:15px;color:var(--ink);background:white;border:1px solid #bbcfc9;border-radius:7px;padding:0 11px;text-overflow:ellipsis}
-select:focus-visible{outline:2px solid var(--green);outline-offset:2px}
-.search{border:1px solid #bbcfc9;background:white;gap:8px;padding:0 12px;border-radius:7px;color:var(--muted);width:min(330px,100%);min-height:42px}
-.search:focus-within{box-shadow:0 0 0 3px #deefe9;border-color:var(--green)}
-.search svg{width:19px;flex:none}
+select{height:44px;width:165px;font:inherit;font-size:15px;color:var(--ink);background:#fff;border:1px solid #b9c9e3;border-radius:9px;padding:0 11px;text-overflow:ellipsis}
+select:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.search{border:1px solid #b9c9e3;background:#fff;gap:8px;padding:0 12px;border-radius:9px;color:var(--muted);width:min(330px,100%);min-height:42px}
+.search:focus-within{box-shadow:0 0 0 3px #dce9ff;border-color:var(--blue)}
+.search svg{width:19px;flex:none;color:var(--blue)}
 input{color:var(--ink);font:inherit;font-size:15px;background:transparent;outline:none;width:100%;min-width:0;border:0;padding:9px 0}
-input::placeholder{color:#5d7478}
-ol{margin:0;list-style:none;padding:0;border-top:1px solid #99b4ae}
+input::placeholder{color:#72829a}
+ol{margin:0;list-style:none;padding:0;border-top:1px solid #9eb4d2}
 li{border-bottom:1px solid var(--line)}
 .row{display:grid;grid-template-columns:176px 1fr auto;gap:24px;align-items:center;padding:19px 14px;transition:background .15s}
-.row:hover,.row:focus-visible{background:var(--mint)}
-.row:focus-visible{outline-offset:-2px}
-.row:hover .title,.row:hover .arrow{color:var(--green)}
-.title{font-size:16px;font-weight:620;overflow-wrap:anywhere;min-width:0}
+.row:before{content:"↗";display:grid;place-items:center;grid-column:3;grid-row:1;color:var(--blue);font-weight:800}
+.row:hover,.row:focus-visible{background:var(--blue-soft)}
+.row:hover .title{color:var(--blue)}
+.title{font-size:16px;font-weight:650;overflow-wrap:anywhere;min-width:0}
 .meta,footer,#count{font-variant-numeric:tabular-nums}
-.time{font:500 15px/1.5 Consolas,monospace}
-.version{display:block;font-weight:400;font-size:12px;color:var(--muted);margin-top:3px;letter-spacing:.02em}
-.arrow{color:#43726a}
+.time{font:500 15px/1.5 Consolas,monospace;color:#46658d}
+.version{display:block;font-weight:500;font-size:12px;color:var(--muted);margin-top:3px;letter-spacing:.02em}
+.arrow{display:none;color:var(--blue)}
 .empty{padding:38px 12px;border-block:1px solid var(--line);text-align:center}
 .empty p{margin:7px 0}
-#clear{border:1px solid #b1cfc7;color:var(--green);font:inherit;font-size:15px;background:white;padding:7px 15px;border-radius:7px;margin-top:12px;cursor:pointer}
-footer{font-size:13px;padding:24px 0 34px}
+#clear{border:1px solid #9eb6e5;color:var(--blue);font:inherit;font-size:15px;background:#fff;padding:7px 15px;border-radius:8px;margin-top:12px;cursor:pointer}
+footer{font-size:13px;padding:26px 0 36px}
 @media(max-width:670px){
- header{padding:16px 0}.tagline{font-size:10px}.brand{font-size:15px}h1{margin:26px 0 16px}
- #latest{padding:21px}.art{display:none}#latest h2,#latest .meta{max-width:100%}.toolbar{margin-top:29px}
- .row{grid-template-columns:minmax(0,1fr) 20px;gap:6px 12px;padding:15px 6px}
+ header{padding:15px 0}.tagline{display:none}.brand{gap:9px}.brand img{width:38px;height:38px}.brand-name{font-size:15px}.brand-center{font-size:13px}.brand-divider{height:24px}
+ h1{margin:28px 0 17px}#latest{padding:23px}.art{display:none}#latest h2,#latest .meta,.hero-note{max-width:100%}.toolbar{margin-top:31px}
+ .row{grid-template-columns:minmax(0,1fr) 20px;gap:6px 12px;padding:15px 6px}.row:before{grid-column:2;grid-row:1/3}
  .time{font-size:14px}.version{display:inline;margin-left:12px}.title{grid-column:1}.arrow{grid-column:2;grid-row:1/3}
  .filters{width:100%;flex-direction:column}.search,select{width:100%}input,select{font-size:16px}
+ .card{padding-left:70px}
 }
 </style>
+
 </head>
 <body>
+
 <header>
- <div class="brand"><svg viewBox="0 0 32 36" fill="none" aria-hidden="true"><path d="M3 4q0-3 3-3h14l9 9v21q0 3-3 3H6q-3 0-3-3Z" fill="#006d59"/><path d="M20 1v9h9" fill="#98e5c0"/><path d="M9 15h13M9 21h13M9 27h6" stroke="white" stroke-width="2.5" stroke-linecap="round"/></svg>测试报告中心</div>
- <span class="tagline" lang="en">TEST REPORTS</span>
+ <div class="brand">
+  <img src="../../../../assets/speechclaw-logo.png" alt="思必驰">
+  <div class="brand-copy"><span class="brand-name">思必驰</span><span class="brand-dept">测试质量部</span></div>
+  <span class="brand-divider" aria-hidden="true"></span>
+  <span class="brand-center">测试报告中心</span>
+ </div>
+ <span class="tagline" lang="en">AI QUALITY ASSURANCE</span>
 </header>
+
 <main>
  <a id="home" hidden>← 全部项目</a>
  <h1 id="heading">全部测试报告</h1>
@@ -106,7 +124,7 @@ footer{font-size:13px;padding:24px 0 34px}
   </svg>
   <div class="eyebrow" id="scope">全站最新报告</div>
   <h2 id="latestName"></h2>
-  <p class="meta" id="latestDate"></p>
+  <p class="meta" id="latestDate"></p><p class="hero-note">同一轮首轮与失败项复测已合并归档，旧版本链接仍可访问</p>
   <a class="go" id="openLatest">查看最新报告<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
  </section>
  <section id="projects" aria-labelledby="projectHeading" hidden>
@@ -133,7 +151,7 @@ footer{font-size:13px;padding:24px 0 34px}
  </section>
 </main>
 <footer id="hint" hidden>“最新报告”链接会随发布自动更新。要分享指定版本，请复制历史报告中的链接。</footer>
-<script type="application/json" id="report-data">{"project":"AINOTE X5 Pro","module":"综合","home":"../../../../index.html","latest":"latest/index.html","reports":[{"id":"2026-12-23-1401","title":"AINOTE X5 Pro 英语版四模块深度回归与失败项复测合并报告","project":"AINOTE X5 Pro","module":"综合","href":"../../reports/2026-12-23-1401/index.html","history":"../../index.html","latest":"../../latest/index.html","moduleHistory":"index.html","moduleLatest":"latest/index.html"},{"id":"2026-12-23-1320","title":"X5 英语版 · 26 项失败场景复测 · 轻量版","project":"AINOTE X5 Pro","module":"综合","href":"../../reports/2026-12-23-1320/index.html","history":"../../index.html","latest":"../../latest/index.html","moduleHistory":"index.html","moduleLatest":"latest/index.html"},{"id":"2026-12-23-1311","title":"X5 英语版 · 26 项失败场景复测","project":"AINOTE X5 Pro","module":"综合","href":"../../reports/2026-12-23-1311/index.html","history":"../../index.html","latest":"../../latest/index.html","moduleHistory":"index.html","moduleLatest":"latest/index.html"},{"id":"2026-12-23-1221","title":"X5 英语版 · AI 服务深度回归","project":"AINOTE X5 Pro","module":"综合","href":"../../reports/2026-12-23-1221/index.html","history":"../../index.html","latest":"../../latest/index.html","moduleHistory":"index.html","moduleLatest":"latest/index.html"},{"id":"2026-12-22-1714","title":"AINOTE X5 Pro · 英文文案校对","project":"AINOTE X5 Pro","module":"综合","href":"../../reports/2026-12-22-1714/index.html","history":"../../index.html","latest":"../../latest/index.html","moduleHistory":"index.html","moduleLatest":"latest/index.html"}]}</script>
+<script type="application/json" id="report-data">{"project":"AINOTE X5 Pro","module":"综合","home":"../../../../index.html","latest":"latest/index.html","reports":[{"id":"2026-12-23-1401","title":"AINOTE X5 Pro 英语版四模块深度回归与失败项复测合并报告","project":"AINOTE X5 Pro","module":"综合","href":"../../reports/2026-12-23-1401/index.html","history":"../../index.html","latest":"../../latest/index.html","moduleHistory":"index.html","moduleLatest":"latest/index.html"},{"id":"2026-12-22-1714","title":"AINOTE X5 Pro · 英文文案校对","project":"AINOTE X5 Pro","module":"综合","href":"../../reports/2026-12-22-1714/index.html","history":"../../index.html","latest":"../../latest/index.html","moduleHistory":"index.html","moduleLatest":"latest/index.html"}]}</script>
 <script>
 (function(){
  "use strict";
