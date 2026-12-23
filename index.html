@@ -98,6 +98,7 @@ h1,.meta,.project-name,.project-key{overflow-wrap:anywhere}
 .card-links a:hover{color:var(--blue-deep)}
 .project-key{display:block;color:var(--blue);font-weight:600;font-size:13px;margin-bottom:3px}
 /* ===== 历史报告工具栏 ===== */
+.report-list{margin-top:36px}
 .toolbar{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin:0 0 18px}
 .toolbar .section-head{margin:0}
 .filters{display:flex;align-items:center;gap:10px;max-width:100%}
@@ -264,12 +265,11 @@ footer{font-size:13px;padding:36px 0 8px;color:#8a9ab2;overflow-wrap:anywhere}
   </section>
   </div>
 
-  <div class="view" id="viewHistory" hidden>
-  <section aria-labelledby="archive">
+  <section class="report-list" aria-labelledby="archive">
    <div class="toolbar">
-    <div class="section-head"><h2 id="archive">历史报告</h2><span class="count-chip" id="count" role="status"></span></div>
+    <div class="section-head"><h2 id="archive">全部报告</h2><span class="count-chip" id="count" role="status"></span></div>
     <div class="filters" id="searchBox" hidden>
-     <select id="projectFilter" aria-label="筛选历史报告的项目" hidden><option value="">全部项目</option></select>
+     <select id="projectFilter" aria-label="筛选报告的项目" hidden><option value="">全部项目</option></select>
      <label class="search">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg>
       <input id="search" type="search" aria-label="搜索项目、标题、日期或编号" placeholder="搜索报告…" autocomplete="off">
@@ -283,7 +283,6 @@ footer{font-size:13px;padding:36px 0 8px;color:#8a9ab2;overflow-wrap:anywhere}
     <button type="button" id="clear" hidden>清除筛选</button>
    </div>
   </section>
-  </div>
   <footer id="hint" hidden>“最新报告”链接会随发布自动更新。要分享指定版本，请复制历史报告中的链接。</footer>
  </main>
 </div>
@@ -487,20 +486,22 @@ footer{font-size:13px;padding:36px 0 8px;color:#8a9ab2;overflow-wrap:anywhere}
  filter.addEventListener("change",render);
  el("clear").addEventListener("click",()=>{search.value="";filter.value="";render();search.focus()});
  render();
- // ===== 视图切换：全部报告（概览） / 历史报告（列表） =====
+ // ===== 视图切换：全部报告（概览+列表） / 历史报告（纯列表） =====
  const viewOverview=el("viewOverview");
- const viewHistory=el("viewHistory");
+ const listSection=document.querySelector(".report-list");
  function setView(which){
    const isOverview=which==="overview";
    navAll.classList.toggle("active",isOverview);
    navHistory.classList.toggle("active",!isOverview);
+   // 概览三件套（统计+大卡+项目卡）仅在"全部报告"显示；列表两个视图都显示
    viewOverview.hidden=!isOverview;
-   viewHistory.hidden=isOverview;
-   // 切换标题（面包屑保持层级不变）
+   // 切换标题
    if(isOverview){
      el("heading").textContent=projectName+(isModule?" · "+data.module:"")+" · 测试报告";
+     el("archive").textContent="全部报告";
    }else{
      el("heading").textContent="历史报告";
+     el("archive").textContent="历史报告";
    }
  }
  navAll.addEventListener("click",()=>setView("overview"));
