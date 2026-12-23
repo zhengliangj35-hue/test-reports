@@ -8,149 +8,279 @@
 <title>测试报告中心</title>
 
 <style>
-:root{--ink:#102b57;--muted:#60738c;--line:#d9e4f2;--blue:#2454d9;--blue-deep:#12358f;--blue-soft:#eef4ff;--cyan:#dff1ff;--white:#fff}
+:root{--bg:#f4f7fc;--panel:#fff;--line:#e3ebf6;--line-strong:#d3dfee;--ink:#14264a;--muted:#5d7290;--muted-2:#8798b5;--blue:#2454d9;--blue-bright:#4d7dff;--blue-deep:#12358f;--blue-soft:#eef4ff;--cyan:#1f9fd4;--green:#22c08b;--sidebar:#0e2a6b;--sidebar-2:#12357f;--sidebar-line:rgba(255,255,255,.09);--radius:16px;--glow:0 14px 40px rgba(30,70,180,.16)}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-body{margin:0;color:var(--ink);background:#f6f9fe;font:16px/1.6 system-ui,"Microsoft YaHei","PingFang SC",sans-serif}
-main,header,footer{width:min(1120px,92%);margin:auto}
-header,footer,.head,.toolbar,.brand,.search,.tagline,.go{display:flex;align-items:center;gap:12px}
-header,footer,.head,.toolbar{justify-content:space-between}
-header{padding:20px 0 16px;border-bottom:1px solid var(--line);background:#fff}
-.brand{gap:12px;min-width:0;font-weight:750}
-.brand img{width:42px;height:42px;object-fit:cover;border-radius:11px;box-shadow:0 6px 15px #2454d928}
-.brand-copy{display:flex;flex-direction:column;line-height:1.18;min-width:0}
-.brand-name{font-size:17px;letter-spacing:.04em;color:var(--blue-deep)}
-.brand-dept{font-size:12px;color:var(--muted);font-weight:600;letter-spacing:.08em;margin-top:4px}
-.brand-divider{width:1px;height:30px;background:var(--line);margin:0 2px}
-.brand-center{font-size:15px;color:#314b70;font-weight:650;white-space:nowrap}
-.tagline,.meta,#count,footer,.empty p{font-size:13px;color:var(--muted)}
-.tagline{font:700 11px/1.5 Arial,sans-serif;letter-spacing:.16em;color:#7d8da6}
-h1,h2,p{margin:0}
-h1{font-size:clamp(30px,4.3vw,44px);line-height:1.18;letter-spacing:-.04em;margin:38px 0 22px;color:#112c5c}
-h2{font-size:21px}
-h1,.meta,.project-name,.project-key{overflow-wrap:anywhere}
-#home{display:inline-block;color:var(--blue);font-size:14px;margin-top:25px}
-#home:not([hidden])+h1{margin-top:10px}
-#home:hover,.card-links a:hover{text-decoration:underline;text-underline-offset:4px}
-#projects{margin-top:34px}
-#projects .head{justify-content:flex-start;gap:10px}
-#projectCount{font-size:14px;color:var(--muted)}
-#cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(290px,100%),1fr));gap:16px;margin-top:16px}
-.card{position:relative;border:1px solid var(--line);border-radius:15px;padding:20px 22px 10px 76px;background:#fff;display:flex;flex-direction:column;min-height:132px;box-shadow:0 8px 20px #173b7a0a;transition:transform .16s,box-shadow .16s,border-color .16s}
-.card:hover{transform:translateY(-2px);border-color:#9db8f5;box-shadow:0 12px 28px #173b7a18}
-.card:before{content:"▦";position:absolute;left:22px;top:22px;width:38px;height:38px;display:grid;place-items:center;border-radius:12px;background:var(--blue-soft);color:var(--blue);font-size:21px;font-weight:800}
-.project-name{font-weight:750;font-size:18px;margin:0 0 5px}
-.card .meta{margin-bottom:14px}
-.card-links{border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px;color:var(--blue);font-weight:700;margin-top:auto;flex-wrap:wrap}
-.card-links a{padding:10px 0}
-.project-key{display:block;color:var(--blue);font-weight:600;font-size:13px;margin-bottom:3px}
-#latest{position:relative;background:linear-gradient(118deg,#122f82 0%,#2454d9 54%,#2a70d2 100%);color:white;padding:32px 38px;border-radius:18px;isolation:isolate;overflow:hidden;box-shadow:0 18px 38px #183c9628;margin-top:18px}
-.art{position:absolute;z-index:-1;right:0;bottom:0;height:100%;width:42%;opacity:.7}
-#latest .eyebrow{display:flex;gap:9px;align-items:center;color:#cce5ff;font-size:14px;font-weight:700}
-.eyebrow:before{content:"";border-radius:50%;background:#aee2ff;width:8px;height:8px;box-shadow:0 0 0 5px #aee2ff22}
-#latest h2{font-size:clamp(22px,2.8vw,31px);line-height:1.4;margin:10px 0 7px;max-width:78%;overflow-wrap:anywhere}
-#latest .meta{color:#d7e9ff;max-width:78%}
-.hero-note{font-size:13px;color:#c9defb;max-width:78%;margin-top:5px}
-.go{font-weight:700;color:#143881;font-size:15px;background:#d9efff;padding:10px 18px;width:fit-content;border-radius:9px;margin-top:23px;transition:background .15s,transform .15s}
-.go:hover{background:#fff;transform:translateY(-1px)}
-.go svg,.arrow{width:20px;height:20px;flex:none}
+html{-webkit-text-size-adjust:100%;color-scheme:light}
+body{margin:0;color:var(--ink);background:var(--bg);font:16px/1.65 system-ui,"Microsoft YaHei","PingFang SC",sans-serif;-webkit-font-smoothing:antialiased;min-height:100vh}
 a{text-decoration:none;color:inherit}
-a:focus-visible,button:focus-visible{outline:3px solid #6bb7ff;outline-offset:4px}
-.toolbar{margin:42px 0 16px;gap:14px;flex-wrap:wrap}
+a:focus-visible,button:focus-visible{outline:3px solid var(--blue-bright);outline-offset:3px;border-radius:6px}
+/* ===== 整体布局：侧边栏 + 主内容 ===== */
+.shell{display:grid;grid-template-columns:264px 1fr;min-height:100vh}
+/* ===== 侧边栏 ===== */
+aside.sidebar{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;padding:24px 18px 20px;background:linear-gradient(180deg,var(--sidebar-2) 0%,var(--sidebar) 55%,#0b2458 100%);color:#eaf1ff;overflow-y:auto}
+.brand{gap:12px;min-width:0;font-weight:750;display:flex;align-items:center;padding:0 6px}
+.sidebar-top{display:flex;flex-direction:column}
+.brand img{width:44px;height:44px;object-fit:cover;border-radius:13px;box-shadow:0 8px 20px rgba(0,0,0,.35)}
+.brand-copy{display:flex;flex-direction:column;line-height:1.18;min-width:0}
+.brand-name{font-size:17px;letter-spacing:.03em;color:#fff}
+.brand-dept{font-size:12px;color:#9fb4dc;font-weight:600;letter-spacing:.06em;margin-top:4px}
+.brand-center{display:block;margin-top:14px;padding:12px 14px;font-size:13.5px;font-weight:650;color:#c9d8f5;background:rgba(255,255,255,.06);border:1px solid var(--sidebar-line);border-radius:12px}
+.nav-label{font:700 11px/1.5 Arial,sans-serif;letter-spacing:.14em;color:#6f86b8;margin:26px 8px 8px;text-transform:uppercase}
+.nav{display:flex;flex-direction:column;gap:3px}
+.nav a{display:flex;align-items:center;gap:11px;padding:11px 13px;border-radius:11px;font-size:14.5px;font-weight:600;color:#c4d2ee;transition:background .15s,color .15s}
+.nav a:hover{background:rgba(255,255,255,.07);color:#fff}
+.nav a.active{background:linear-gradient(90deg,rgba(77,125,255,.28),rgba(77,125,255,.08));color:#fff;box-shadow:inset 0 0 0 1px rgba(107,155,255,.25)}
+.nav a svg{width:19px;height:19px;flex:none;opacity:.85}
+.nav-count{margin-left:auto;font-size:12px;color:#7f97c6;background:rgba(255,255,255,.1);padding:1px 8px;border-radius:999px}
+.side-projects{margin-top:8px;display:flex;flex-direction:column;gap:3px;flex:1;overflow-y:auto}
+.side-project{display:flex;align-items:center;gap:10px;padding:9px 13px;border-radius:10px;font-size:14px;font-weight:600;color:#c4d2ee;transition:background .15s,color .15s}
+.side-project:hover{background:rgba(255,255,255,.07);color:#fff}
+.side-project.active{background:rgba(255,255,255,.1);color:#fff;box-shadow:inset 0 0 0 1px rgba(107,155,255,.3)}
+.side-project .dot{width:8px;height:8px;border-radius:50%;background:var(--blue-bright);box-shadow:0 0 0 3px rgba(77,125,255,.2);flex:none}
+.side-project .n{margin-left:auto;font-size:12px;color:#7f97c6}
+.sidebar .tagline{margin-top:16px;padding:12px 6px 0;border-top:1px solid var(--sidebar-line);font:700 10.5px/1.5 Arial,sans-serif;letter-spacing:.16em;color:#5f78ad}
+/* ===== 主内容区 ===== */
+main{width:min(1080px,100%);margin:0 auto;padding:36px 44px 60px;min-width:0}
+main,header,footer{display:block}
+h1,h2,p{margin:0}
+.page-head{margin-bottom:28px}
+.crumbs{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin-bottom:14px}
+.crumbs a{color:var(--muted);font-weight:600;transition:color .15s}
+.crumbs a:hover{color:var(--blue)}
+.crumbs .sep{color:#b9c6da;font-size:11px}
+.crumbs .cur{color:var(--ink);font-weight:700}
+h1{font-size:clamp(28px,3.6vw,40px);line-height:1.15;letter-spacing:-.02em;color:#0f2a58}
+.subtitle{font-size:15px;color:var(--muted);margin-top:8px}
+#home{display:inline-flex;align-items:center;gap:6px;color:var(--blue);font-size:14px;font-weight:650;margin-bottom:14px}
+#home:hover{text-decoration:underline;text-underline-offset:4px}
+h1,.meta,.project-name,.project-key{overflow-wrap:anywhere}
+/* ===== 统计概览 ===== */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:24px}
+.stat{position:relative;border:1px solid var(--line);border-radius:var(--radius);padding:20px 22px;background:var(--panel);box-shadow:0 4px 16px rgba(30,70,180,.06);overflow:hidden}
+.stat::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:linear-gradient(180deg,var(--blue-bright),var(--blue))}
+.stat .k{display:flex;align-items:center;gap:9px;font-size:13px;font-weight:650;color:var(--muted);margin-bottom:8px}
+.stat .k svg{width:17px;height:17px;color:var(--blue)}
+.stat .v{font-size:30px;font-weight:800;letter-spacing:-.02em;color:#132d58;line-height:1.1;font-variant-numeric:tabular-nums}
+.stat .v small{font-size:15px;font-weight:650;color:var(--muted);margin-left:4px}
+/* ===== 最新报告大卡 ===== */
+#latest{position:relative;background:linear-gradient(122deg,#1c48c4 0%,#2f6bdc 48%,#3f86e6 100%);color:white;padding:40px 44px;border-radius:22px;isolation:isolate;overflow:hidden;box-shadow:0 24px 50px rgba(30,70,180,.28),inset 0 1px 0 rgba(255,255,255,.16);margin-bottom:34px}
+#latest::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(560px 300px at 88% 0%,rgba(160,220,255,.42),transparent 60%),radial-gradient(500px 340px at 0% 100%,rgba(120,140,255,.32),transparent 55%)}
+#latest::after{content:"";position:absolute;inset:0;z-index:-1;opacity:.2;background-image:linear-gradient(rgba(255,255,255,.1) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.1) 1px,transparent 1px);background-size:44px 44px;mask-image:radial-gradient(600px 400px at 80% 20%,#000,transparent);-webkit-mask-image:radial-gradient(600px 400px at 80% 20%,#000,transparent)}
+.art{position:absolute;z-index:-1;right:0;bottom:0;height:100%;width:40%;opacity:.85;filter:drop-shadow(0 4px 16px rgba(10,40,120,.3))}
+#latest .eyebrow{display:inline-flex;gap:9px;align-items:center;color:#eaf4ff;font-size:13px;font-weight:700;padding:6px 14px;border-radius:999px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.25)}
+.eyebrow:before{content:"";border-radius:50%;background:#5fe8b0;width:8px;height:8px;box-shadow:0 0 0 4px rgba(95,232,176,.25);animation:pulse 2s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
+#latest h2{font-size:clamp(22px,2.8vw,30px);line-height:1.42;margin:16px 0 8px;max-width:74%;overflow-wrap:anywhere;font-weight:750;text-shadow:0 2px 12px rgba(10,40,120,.25)}
+#latest .meta{color:#e2efff;max-width:74%;font-size:14px}
+.hero-note{font-size:13px;color:#c3d9f8;max-width:74%;margin-top:6px}
+.go{display:inline-flex;align-items:center;gap:8px;font-weight:750;color:#1c48c4;font-size:15px;background:#fff;padding:12px 24px;width:fit-content;border-radius:12px;margin-top:26px;box-shadow:0 10px 24px rgba(10,40,120,.25);transition:transform .16s,box-shadow .16s}
+.go:hover{transform:translateY(-2px);box-shadow:0 14px 30px rgba(10,40,120,.32)}
+.go svg{width:20px;height:20px;flex:none}
+/* ===== 项目区（作为封面卡网格） ===== */
+.section-head{display:flex;align-items:center;gap:12px;margin:0 0 18px}
+.section-head h2{position:relative;padding-left:18px;font-size:20px;letter-spacing:-.01em;color:#132d58}
+.section-head h2::before{content:"";position:absolute;left:0;top:50%;transform:translateY(-50%);width:5px;height:24px;border-radius:3px;background:linear-gradient(180deg,var(--blue-bright),var(--blue))}
+.section-head .count-chip{font-size:12.5px;font-weight:650;color:var(--blue-deep);background:var(--blue-soft);border:1px solid #d3e2fc;padding:3px 12px;border-radius:999px}
+#cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:18px;margin-bottom:36px}
+.card{position:relative;border:1px solid var(--line);border-radius:var(--radius);padding:24px 22px 18px;background:var(--panel);display:flex;flex-direction:column;min-height:170px;box-shadow:0 8px 24px rgba(30,70,180,.07);transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease;overflow:hidden}
+.card::before{content:"";position:absolute;inset:0 0 auto;height:3px;background:linear-gradient(90deg,var(--blue-bright),var(--blue))}
+.card:hover{transform:translateY(-5px);border-color:#b7c9ee;box-shadow:var(--glow)}
+.card-head{display:flex;align-items:center;gap:14px;margin-bottom:16px}
+.card-icon{width:50px;height:50px;flex:none;display:grid;place-items:center;border-radius:14px;background:linear-gradient(135deg,#eaf2ff,#dcebff);color:var(--blue);box-shadow:inset 0 0 0 1px #d5e3fc}
+.card-icon svg{width:25px;height:25px}
+.project-name{font-weight:750;font-size:17px;line-height:1.3;color:#14264a}
+.card .meta{margin-bottom:16px;font-size:13.5px;color:var(--muted);overflow-wrap:anywhere}
+.card-links{border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px;color:var(--blue);font-weight:700;margin-top:auto;padding-top:13px;flex-wrap:wrap}
+.card-links a{display:inline-flex;align-items:center;gap:4px;transition:color .15s}
+.card-links a:hover{color:var(--blue-deep)}
+.project-key{display:block;color:var(--blue);font-weight:600;font-size:13px;margin-bottom:3px}
+/* ===== 历史报告工具栏 ===== */
+.toolbar{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin:0 0 18px}
+.toolbar .section-head{margin:0}
 .filters{display:flex;align-items:center;gap:10px;max-width:100%}
-select{height:44px;width:165px;font:inherit;font-size:15px;color:var(--ink);background:#fff;border:1px solid #b9c9e3;border-radius:9px;padding:0 11px;text-overflow:ellipsis}
-select:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
-.search{border:1px solid #b9c9e3;background:#fff;gap:8px;padding:0 12px;border-radius:9px;color:var(--muted);width:min(330px,100%);min-height:42px}
-.search:focus-within{box-shadow:0 0 0 3px #dce9ff;border-color:var(--blue)}
+select{height:46px;width:170px;font:inherit;font-size:15px;color:var(--ink);background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%235d7290' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 12px center;border:1px solid #c6d4ea;border-radius:12px;padding:0 36px 0 14px;appearance:none;-webkit-appearance:none;text-overflow:ellipsis;cursor:pointer;transition:border-color .15s,box-shadow .15s}
+select:focus-visible{outline:none;border-color:var(--blue);box-shadow:0 0 0 4px #dce9ff}
+select:hover{border-color:#a8bede}
+select option{background:#fff;color:var(--ink)}
+.search{border:1px solid #c6d4ea;background:#fff;gap:8px;padding:0 14px;border-radius:12px;color:var(--muted);width:min(340px,100%);min-height:46px;transition:border-color .15s,box-shadow .15s}
+.search:hover{border-color:#a8bede}
+.search:focus-within{box-shadow:0 0 0 4px #dce9ff;border-color:var(--blue)}
 .search svg{width:19px;flex:none;color:var(--blue)}
-input{color:var(--ink);font:inherit;font-size:15px;background:transparent;outline:none;width:100%;min-width:0;border:0;padding:9px 0}
-input::placeholder{color:#72829a}
-ol{margin:0;list-style:none;padding:0;border-top:1px solid #9eb4d2}
-li{border-bottom:1px solid var(--line)}
-.row{display:grid;grid-template-columns:176px 1fr auto;gap:24px;align-items:center;padding:19px 14px;transition:background .15s}
-.row:before{content:"↗";display:grid;place-items:center;grid-column:3;grid-row:1;color:var(--blue);font-weight:800}
-.row:hover,.row:focus-visible{background:var(--blue-soft)}
-.row:hover .title{color:var(--blue)}
-.title{font-size:16px;font-weight:650;overflow-wrap:anywhere;min-width:0}
+input{color:var(--ink);font:inherit;font-size:15px;background:transparent;outline:none;width:100%;min-width:0;border:0;padding:10px 0}
+input::placeholder{color:#8a9ab8}
+/* ===== 历史报告 —— 封面卡片网格 ===== */
+ol{margin:0;list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(280px,100%),1fr));gap:18px}
+li{margin:0;min-width:0}
+.cover{position:relative;display:flex;flex-direction:column;border:1px solid var(--line);border-radius:var(--radius);background:#fff;overflow:hidden;box-shadow:0 6px 20px rgba(30,70,180,.07);transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease;min-width:0}
+.cover:hover{transform:translateY(-5px);border-color:#b7c9ee;box-shadow:var(--glow)}
+.cover-top{position:relative;height:118px;background:linear-gradient(135deg,#2454d9 0%,#3f7de0 55%,#6aa5f0 100%);display:flex;align-items:flex-start;padding:16px 18px;overflow:hidden}
+.cover-top::before{content:"";position:absolute;right:-20px;top:-20px;width:110px;height:110px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.25),transparent 70%)}
+.cover-top::after{content:"";position:absolute;right:16px;bottom:-30px;width:70px;height:90px;border-radius:8px;background:rgba(255,255,255,.16);transform:rotate(14deg);box-shadow:24px -10px 0 rgba(255,255,255,.1)}
+.cover-badge{position:relative;z-index:1;font-size:11.5px;font-weight:700;color:#fff;background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.3);padding:4px 11px;border-radius:999px;backdrop-filter:blur(4px)}
+.cover-body{padding:16px 18px 18px;display:flex;flex-direction:column;flex:1}
+.cover-title{font-size:15.5px;font-weight:700;line-height:1.45;color:#14264a;overflow-wrap:anywhere;word-break:break-all;margin-bottom:14px;min-height:2.9em;max-height:2.9em;overflow:hidden}
+.cover-foot{margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:13px;border-top:1px solid var(--line)}
+.cover-date{font:500 13px/1.4 "SF Mono",Consolas,Menlo,monospace;color:#4a6a93}
+.cover-arrow{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:9px;color:var(--blue);background:var(--blue-soft);border:1px solid #d5e3fc;transition:background .15s,color .15s,transform .15s}
+.cover:hover .cover-arrow{background:var(--blue);color:#fff;transform:translate(1px,-1px)}
+.cover-arrow svg{width:16px;height:16px}
+.empty{padding:48px 16px;border:1px dashed #c9d7ec;border-radius:16px;text-align:center;background:#fff}
+.empty p{margin:8px 0;color:var(--muted)}
+.empty h2{font-size:20px;color:#132d58}
+#clear{border:1px solid #9eb6e5;color:var(--blue);font:inherit;font-size:15px;font-weight:650;background:#fff;padding:9px 20px;border-radius:10px;margin-top:14px;cursor:pointer;transition:background .15s,border-color .15s}
+#clear:hover{background:var(--blue-soft);border-color:var(--blue)}
+footer{font-size:13px;padding:36px 0 8px;color:#8a9ab2;overflow-wrap:anywhere}
 .meta,footer,#count{font-variant-numeric:tabular-nums}
-.time{font:500 15px/1.5 Consolas,monospace;color:#46658d}
-.version{display:block;font-weight:500;font-size:12px;color:var(--muted);margin-top:3px;letter-spacing:.02em}
-.arrow{display:none;color:var(--blue)}
-.empty{padding:38px 12px;border-block:1px solid var(--line);text-align:center}
-.empty p{margin:7px 0}
-#clear{border:1px solid #9eb6e5;color:var(--blue);font:inherit;font-size:15px;background:#fff;padding:7px 15px;border-radius:8px;margin-top:12px;cursor:pointer}
-footer{font-size:13px;padding:26px 0 36px}
-@media(max-width:670px){
- header{padding:15px 0}.tagline{display:none}.brand{gap:9px}.brand img{width:38px;height:38px}.brand-name{font-size:15px}.brand-center{font-size:13px}.brand-divider{height:24px}
- h1{margin:28px 0 17px}#latest{padding:23px}.art{display:none}#latest h2,#latest .meta,.hero-note{max-width:100%}.toolbar{margin-top:31px}
- .row{grid-template-columns:minmax(0,1fr) 20px;gap:6px 12px;padding:15px 6px}.row:before{grid-column:2;grid-row:1/3}
- .time{font-size:14px}.version{display:inline;margin-left:12px}.title{grid-column:1}.arrow{grid-column:2;grid-row:1/3}
- .filters{width:100%;flex-direction:column}.search,select{width:100%}input,select{font-size:16px}
- .card{padding-left:70px}
+/* ===== 响应式适配 ===== */
+/* 平板 / 窄屏 Web */
+@media(max-width:1024px){
+ .shell{grid-template-columns:230px 1fr}
+ main{padding:28px 30px 50px}
+ #latest h2{max-width:82%}
+}
+/* 手机 / H5（侧边栏折叠为顶部栏） */
+@media(max-width:820px){
+ .shell{grid-template-columns:1fr;display:block}
+ aside.sidebar{position:sticky;top:0;z-index:50;height:auto;flex-direction:column;align-items:stretch;gap:0;padding:12px 14px;overflow:visible;box-shadow:0 6px 24px rgba(10,30,90,.25)}
+ .brand{padding:0 4px}
+ .brand img{width:38px;height:38px}
+ .brand-center{margin:0 0 0 auto;padding:8px 12px;font-size:12.5px}
+ .sidebar-top{display:flex;align-items:center;gap:10px}
+ .nav-label{display:none}
+ .nav{flex-direction:row;margin-top:12px;overflow-x:auto;padding-bottom:2px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+ .nav::-webkit-scrollbar{display:none}
+ .nav a{flex:none;padding:9px 14px;font-size:14px;white-space:nowrap}
+ .nav a svg{display:none}
+ .nav a .nav-count{margin-left:6px}
+ .side-projects{flex-direction:row;margin-top:8px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding-bottom:4px}
+ .side-projects::-webkit-scrollbar{display:none}
+ .side-project{flex:none;white-space:nowrap;padding:7px 13px;font-size:13px;background:rgba(255,255,255,.06);border:1px solid var(--sidebar-line)}
+ .sidebar .tagline{display:none}
+ main{padding:22px 18px 48px}
+ h1{font-size:26px}
+ .subtitle{font-size:14px}
+ .stats{grid-template-columns:repeat(2,1fr);gap:10px}
+ .stat{padding:14px 13px;min-width:0}
+ .stat:nth-child(3){grid-column:1/-1}
+ .stat .v{font-size:22px;overflow-wrap:anywhere;word-break:break-all}
+ .stat .v small{font-size:12px}
+ .stat .k{font-size:12px;margin-bottom:6px}
+ .stat .k svg{width:15px;height:15px;flex:none}
+ #latest{padding:24px 20px;border-radius:18px}
+ #latest h2{font-size:20px;max-width:100%}
+ #latest .meta,.hero-note{max-width:100%}
+ .art{opacity:.35}
+ .go{margin-top:20px}
+ #cards{grid-template-columns:1fr;gap:14px}
+ ol{grid-template-columns:1fr;gap:14px}
+ .cover-top{height:104px}
+ .filters{width:100%;flex-direction:column;align-items:stretch}
+ .search,select{width:100%}
+ input,select{font-size:16px}
+ .toolbar{flex-direction:column;align-items:stretch;gap:12px}
+}
+/* 小屏手机 */
+@media(max-width:420px){
+ .stats{grid-template-columns:1fr 1fr;gap:8px}
+ .stat:nth-child(3){grid-column:1/-1}
+ .brand-name{font-size:15px}
+ .brand-center{font-size:11.5px}
 }
 </style>
 
 </head>
 <body>
 
-<header>
- <div class="brand">
-  <img src="../../../../assets/speechclaw-logo.png" alt="思必驰">
-  <div class="brand-copy"><span class="brand-name">思必驰</span><span class="brand-dept">测试质量部</span></div>
-  <span class="brand-divider" aria-hidden="true"></span>
-  <span class="brand-center">测试报告中心</span>
- </div>
- <span class="tagline" lang="en">AI QUALITY ASSURANCE</span>
-</header>
-
-<main>
- <a id="home" hidden>← 全部项目</a>
- <h1 id="heading">全部测试报告</h1>
- <noscript>请启用浏览器的 JavaScript 功能以查看历史报告。</noscript>
- <section id="latest" aria-labelledby="latestName" hidden>
-  <svg class="art" viewBox="0 0 340 220" preserveAspectRatio="xMaxYMid slice" fill="none" aria-hidden="true">
-   <defs><pattern id="dots" width="15" height="15" patternUnits="userSpaceOnUse"><circle cx="5" cy="5" r="1" fill="#8bdab8" opacity=".4"/></pattern></defs>
-   <path fill="url(#dots)" d="M90 0h250v220H90z"/>
-   <g transform="translate(178 49) rotate(-12 54 67)" stroke="#7fd8b4" stroke-width="1.3">
-    <rect x="25" y="11" width="103" height="134" rx="10" fill="#0b544b" transform="rotate(22 77 78)"/>
-    <rect x="13" y="4" width="103" height="134" rx="10" fill="#0b6252" transform="rotate(11 65 71)"/>
-    <rect width="103" height="134" rx="10" fill="#0f4c42"/>
-    <path d="M18 21h35m-35 10h64" stroke-width="3" stroke-linecap="round"/>
-    <g stroke="#b8f5d6" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.3">
-     <path d="m17 57 4 4 7-9m-11 27 4 4 7-9m-11 27 4 4 7-9"/>
-     <path d="M38 57h46M38 79h34m-34 22h42"/>
-    </g>
-   </g>
-  </svg>
-  <div class="eyebrow" id="scope">全站最新报告</div>
-  <h2 id="latestName"></h2>
-  <p class="meta" id="latestDate"></p><p class="hero-note">同一轮首轮与失败项复测已合并归档，旧版本链接仍可访问</p>
-  <a class="go" id="openLatest">查看最新报告<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
- </section>
- <section id="projects" aria-labelledby="projectHeading" hidden>
-  <div class="head"><h2 id="projectHeading">按项目查看</h2><span id="projectCount"></span></div>
-  <div id="cards"></div>
- </section>
- <section aria-labelledby="archive">
-  <div class="toolbar">
-   <div class="head"><h2 id="archive">历史报告</h2><span id="count" role="status"></span></div>
-   <div class="filters" id="searchBox" hidden>
-   <select id="projectFilter" aria-label="筛选历史报告的项目" hidden><option value="">全部项目</option></select>
-   <label class="search">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg>
-    <input id="search" type="search" aria-label="搜索项目、标题、日期或编号" placeholder="搜索项目、标题、日期或编号" autocomplete="off">
-   </label>
+<div class="shell">
+ <aside class="sidebar">
+  <div class="sidebar-top">
+   <div class="brand">
+    <img src="../../../../assets/speechclaw-logo.png" alt="思必驰">
+    <div class="brand-copy"><span class="brand-name">思必驰</span><span class="brand-dept">测试质量部</span></div>
    </div>
+   <span class="brand-center">测试报告中心</span>
   </div>
-  <ol id="reports" hidden></ol>
-  <div class="empty" id="empty" hidden>
-   <h2 id="message">暂无报告</h2>
-   <p id="detail">首份报告发布后会在这里显示。</p>
-   <button type="button" id="clear" hidden>清除筛选</button>
+
+  <div class="nav-label">导航</div>
+  <nav class="nav">
+   <a href="#" class="active" id="navAll">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9.5 12 3l9 6.5V21H3z"/><path d="M9 21v-6h6v6"/></svg>
+    全部报告<span class="nav-count" id="navAllCount">0</span>
+   </a>
+   <a href="#archive" id="navHistory">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+    历史报告
+   </a>
+  </nav>
+
+  <div class="nav-label">项目</div>
+  <div class="side-projects" id="sideProjects"></div>
+
+  <span class="tagline" lang="en">AI QUALITY ASSURANCE</span>
+ </aside>
+
+ <main>
+  <nav class="crumbs" id="crumbs" aria-label="面包屑"></nav>
+  <div class="page-head">
+   <h1 id="heading">全部测试报告</h1>
+   <p class="subtitle">思必驰 · 测试质量部自动化测试报告统一归档与检索入口</p>
   </div>
- </section>
-</main>
-<footer id="hint" hidden>“最新报告”链接会随发布自动更新。要分享指定版本，请复制历史报告中的链接。</footer>
+  <noscript>请启用浏览器的 JavaScript 功能以查看历史报告。</noscript>
+
+  <section class="stats" id="stats" hidden>
+   <div class="stat"><span class="k"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>报告总数</span><span class="v" id="statTotal">0<small>份</small></span></div>
+   <div class="stat"><span class="k"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>项目数</span><span class="v" id="statProjects">0<small>个</small></span></div>
+   <div class="stat"><span class="k"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>最近更新</span><span class="v" id="statLatest">—</span></div>
+  </section>
+
+  <section id="latest" aria-labelledby="latestName" hidden>
+   <svg class="art" viewBox="0 0 340 220" preserveAspectRatio="xMaxYMid slice" fill="none" aria-hidden="true">
+    <defs><pattern id="dots" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="5" cy="5" r="1.2" fill="#ffffff" opacity=".28"/></pattern></defs>
+    <path fill="url(#dots)" d="M90 0h250v220H90z"/>
+    <g transform="translate(178 49) rotate(-12 54 67)" stroke="#bfe0ff" stroke-width="1.4" opacity=".92">
+     <rect x="25" y="11" width="103" height="134" rx="10" fill="#123a8f" transform="rotate(22 77 78)"/>
+     <rect x="13" y="4" width="103" height="134" rx="10" fill="#1a4fb0" transform="rotate(11 65 71)"/>
+     <rect width="103" height="134" rx="10" fill="#164098"/>
+     <path d="M18 21h35m-35 10h64" stroke-width="3" stroke-linecap="round"/>
+     <g stroke="#e6f2ff" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.3">
+      <path d="m17 57 4 4 7-9m-11 27 4 4 7-9m-11 27 4 4 7-9"/>
+      <path d="M38 57h46M38 79h34m-34 22h42"/>
+     </g>
+    </g>
+   </svg>
+   <div class="eyebrow" id="scope">全站最新报告</div>
+   <h2 id="latestName"></h2>
+   <p class="meta" id="latestDate"></p><p class="hero-note">同一轮首轮与失败项复测已合并归档，旧版本链接仍可访问</p>
+   <a class="go" id="openLatest">查看最新报告<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
+  </section>
+
+  <section id="projects" aria-labelledby="projectHeading" hidden>
+   <div class="section-head"><h2 id="projectHeading">按项目查看</h2><span class="count-chip" id="projectCount"></span></div>
+   <div id="cards"></div>
+  </section>
+
+  <section aria-labelledby="archive">
+   <div class="toolbar">
+    <div class="section-head"><h2 id="archive">历史报告</h2><span class="count-chip" id="count" role="status"></span></div>
+    <div class="filters" id="searchBox" hidden>
+     <select id="projectFilter" aria-label="筛选历史报告的项目" hidden><option value="">全部项目</option></select>
+     <label class="search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg>
+      <input id="search" type="search" aria-label="搜索项目、标题、日期或编号" placeholder="搜索报告…" autocomplete="off">
+     </label>
+    </div>
+   </div>
+   <ol id="reports" hidden></ol>
+   <div class="empty" id="empty" hidden>
+    <h2 id="message">暂无报告</h2>
+    <p id="detail">首份报告发布后会在这里显示。</p>
+    <button type="button" id="clear" hidden>清除筛选</button>
+   </div>
+  </section>
+  <footer id="hint" hidden>“最新报告”链接会随发布自动更新。要分享指定版本，请复制历史报告中的链接。</footer>
+ </main>
+</div>
 <script type="application/json" id="report-data">{"project":"AINOTE X5 Pro","module":"综合","home":"../../../../index.html","latest":"latest/index.html","reports":[{"id":"2026-12-23-1401","title":"AINOTE X5 Pro 英语版四模块深度回归与失败项复测合并报告","project":"AINOTE X5 Pro","module":"综合","href":"../../reports/2026-12-23-1401/index.html","history":"../../index.html","latest":"../../latest/index.html","moduleHistory":"index.html","moduleLatest":"latest/index.html"},{"id":"2026-12-22-1714","title":"AINOTE X5 Pro · 英文文案校对","project":"AINOTE X5 Pro","module":"综合","href":"../../reports/2026-12-22-1714/index.html","history":"../../index.html","latest":"../../latest/index.html","moduleHistory":"index.html","moduleLatest":"latest/index.html"}]}</script>
 <script>
 (function(){
@@ -180,15 +310,40 @@ footer{font-size:13px;padding:26px 0 36px}
  const isProject=data.project!==null;
  const isModule=data.module!=null;
  const projectName=isProject?data.project:"";
+ // 面包屑 + 标题 + 导航高亮
+ const crumbs=el("crumbs");
+ const crumbHome=document.createElement("a");
+ crumbHome.href=data.home;
+ crumbHome.textContent="首页";
+ crumbs.appendChild(crumbHome);
  if(isProject){
-   el("home").hidden=false;
-   el("home").setAttribute("href",data.home);
-   el("heading").textContent=projectName+(isModule?" · "+data.module:"")+" · 测试报告";
-   el("scope").textContent=projectName+(isModule?" · "+data.module:"")+" 最新报告";
-   if(!isModule){el("projectHeading").textContent="按模块查看";el("projects").hidden=!reports.length;}
+   const sep1=document.createElement("span");sep1.className="sep";sep1.textContent="›";crumbs.appendChild(sep1);
+   if(isModule){
+     const pj=document.createElement("a");pj.textContent=projectName;
+     pj.setAttribute("href",reports.length?reports[0].history:data.home);
+     crumbs.appendChild(pj);
+     const sep2=document.createElement("span");sep2.className="sep";sep2.textContent="›";crumbs.appendChild(sep2);
+     const cur=document.createElement("span");cur.className="cur";cur.textContent=data.module;crumbs.appendChild(cur);
+     el("heading").textContent=projectName+" · "+data.module+" · 测试报告";
+     el("scope").textContent=projectName+" · "+data.module+" 最新报告";
+   }else{
+     const cur=document.createElement("span");cur.className="cur";cur.textContent=projectName;crumbs.appendChild(cur);
+     el("heading").textContent=projectName+" · 测试报告";
+     el("scope").textContent=projectName+" 最新报告";
+     el("projectHeading").textContent="按模块查看";
+     el("projects").hidden=!reports.length;
+     el("navAll").classList.remove("active");
+   }
  }else{
+   const cur=document.createElement("span");cur.className="cur";cur.textContent="全部报告";crumbs.appendChild(cur);
    el("projects").hidden=!reports.length;
  }
+ // 导航真实链接
+ const navAll=el("navAll");
+ navAll.setAttribute("href",data.home);
+ if(isProject){navAll.classList.remove("active");}
+ const navHistory=el("navHistory");
+ navHistory.setAttribute("href",data.home+"#archive");
  if(!reports.length){
    el("empty").hidden=false;
    el("count").textContent="共 0 份";
@@ -199,6 +354,30 @@ footer{font-size:13px;padding:26px 0 36px}
    return;
  }
  const projectNames=[...new Set(reports.map(report=>report.project))];
+ // 统计概览
+ const latest=reports[0];
+ el("statTotal").textContent=reports.length;
+ el("statProjects").textContent=projectNames.length;
+ el("statLatest").textContent=latest.when;
+ el("stats").hidden=false;
+ el("navAllCount").textContent=reports.length;
+ // 侧边栏项目列表
+ const sideList=el("sideProjects");
+ projectNames.forEach(name=>{
+   const a=document.createElement("a");
+   a.className="side-project";
+   a.setAttribute("href",reports.find(r=>r.project===name).history);
+   if(isProject && name===projectName){a.classList.add("active");}
+   const dot=document.createElement("span");
+   dot.className="dot";
+   const label=document.createElement("span");
+   label.textContent=name;
+   const n=document.createElement("span");
+   n.className="n";
+   n.textContent=reports.filter(r=>r.project===name).length;
+   a.append(dot,label,n);
+   sideList.appendChild(a);
+ });
  if(!isModule){
    const cards=el("cards");
    const groups=isProject
@@ -209,9 +388,17 @@ footer{font-size:13px;padding:26px 0 36px}
      const newest=entries[0];
      const card=document.createElement("article");
      card.className="card";
+     const head=document.createElement("div");
+     head.className="card-head";
+     const icon=document.createElement("span");
+     icon.className="card-icon";
+     icon.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h13v16H3z"/><path d="M16 7h3.5a1.5 1.5 0 0 1 1.5 1.5V20H6.5A1.5 1.5 0 0 1 5 18.5V7"/><path d="M7 8h5m-5 4h5m-5 4h3"/></svg>';
+     const nameWrap=document.createElement("div");
      const title=document.createElement("h3");
      title.className="project-name";
      title.textContent=group.name;
+     nameWrap.appendChild(title);
+     head.append(icon,nameWrap);
      const meta=document.createElement("p");
      meta.className="meta";
      meta.textContent=entries.length+" 份报告 · 最近更新 "+newest.when+(newest.version?" · "+newest.version:"");
@@ -220,16 +407,15 @@ footer{font-size:13px;padding:26px 0 36px}
      const history=document.createElement("a");
      history.href=isProject?newest.moduleHistory:newest.history;
      history.textContent=isProject?"查看模块":"查看项目";
-     const latest=document.createElement("a");
-     latest.href=isProject?newest.moduleLatest:newest.latest;
-     latest.textContent=(isProject?"模块最新":"项目最新")+" ↗";
-     actions.append(history,latest);
-     card.append(title,meta,actions);
+     const latestLink=document.createElement("a");
+     latestLink.href=isProject?newest.moduleLatest:newest.latest;
+     latestLink.textContent=(isProject?"模块最新":"项目最新")+" ↗";
+     actions.append(history,latestLink);
+     card.append(head,meta,actions);
      cards.appendChild(card);
    });
    el("projectCount").textContent=groups.length+(isProject?" 个模块":" 个项目");
  }
- const latest=reports[0];
  el("latestName").textContent=latest.title;
  el("latestDate").textContent=latest.when+(latest.version?" · "+latest.version:"");
  el("openLatest").setAttribute("href",data.latest);
@@ -247,29 +433,31 @@ footer{font-size:13px;padding:26px 0 36px}
  const rows=reports.map(report=>{
    const li=document.createElement("li");
    const link=document.createElement("a");
-   link.className="row";
+   link.className="cover";
    link.setAttribute("href",report.href);
-   const meta=document.createElement("span");
-   meta.className="meta";
-   const time=document.createElement("time");
-   time.className="time";
-   time.dateTime=report.when.replace(" ","T");
-   time.textContent=report.when;
-   meta.appendChild(time);
-   if(report.version){
-     const version=document.createElement("span");
-     version.className="version";
-     version.textContent=report.version;
-     meta.appendChild(version);
-   }
-   const title=document.createElement("span");
-   title.className="title";
-   title.textContent=isModule?report.title:isProject?report.module+" · "+report.title:report.project+" · "+report.module+" · "+report.title;
+   const top=document.createElement("div");
+   top.className="cover-top";
+   const badge=document.createElement("span");
+   badge.className="cover-badge";
+   badge.textContent=report.project;
+   top.appendChild(badge);
+   const body=document.createElement("div");
+   body.className="cover-body";
+   const title=document.createElement("h3");
+   title.className="cover-title";
+   title.textContent=isModule?report.title:isProject?report.module+" · "+report.title:report.title;
+   const foot=document.createElement("div");
+   foot.className="cover-foot";
+   const date=document.createElement("span");
+   date.className="cover-date";
+   date.textContent=report.when;
    const arrow=document.createElement("span");
-   arrow.className="arrow";
+   arrow.className="cover-arrow";
    arrow.setAttribute("aria-hidden","true");
-   arrow.textContent="↗";
-   link.append(meta,title,arrow);
+   arrow.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg>';
+   foot.append(date,arrow);
+   body.append(title,foot);
+   link.append(top,body);
    li.appendChild(link);
    return li;
  });
