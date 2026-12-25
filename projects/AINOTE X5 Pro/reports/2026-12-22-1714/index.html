@@ -387,6 +387,18 @@ aside,.filters,article{border-color:#d9e4f2}
 .hero h1,.hero h1 span{color:#fff!important}
 .hero p{color:#e5f1ff!important}
 .hero .brand{color:#d8e8ff!important}
+#reviewAuth {margin-top:12px;gap:10px;flex-wrap:wrap}
+#reviewAuth [hidden],#reviewAuth[hidden]{display:none!important}
+#reviewAuth #reviewCode{font:16px var(--sans);border:1px solid #a8bddc;color:#153665;background:white;max-width:100%;padding:7px 10px;border-radius:6px;width:218px}
+#reviewLogin,#reviewAuthForm button,#reviewLogout{background:#1756ba;color:#fff;border:1px solid #1756ba}
+#reviewAuth #reviewLogin:hover,#reviewAuthForm button:hover,#reviewLogout:hover{background:#0c3d8d;color:white}
+#reviewAuthMsg{color:#8a3511;font-size:14px}
+.auditDetails{font-size:13px;line-height:1.7;color:#395675;overflow-wrap:anywhere}
+.auditDetails:not(:empty){padding-top:8px}
+.auditWarn{margin:8px 0 0;padding:12px;background:#fff6de;border:1px solid #c08722;border-radius:8px;color:#693900}
+.auditWarn pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:160px;overflow:auto;padding:8px;font:14px/1.6 var(--sans);color:#102c4f;background:white;border-radius:5px}
+.auditPeer{display:block;color:#1656ac}
+.markStatus:disabled{opacity:1;color:#203b59}
 </style>
 </head>
 <body id="top"><nav class="report-nav" aria-label="报告导航">
@@ -460,7 +472,17 @@ aside,.filters,article{border-color:#d9e4f2}
    <strong id="selectionCount" role="status"></strong>
    <button id="exportSelected" type="button" class="ctrl" disabled>导出所选 HTML（含截图）</button>
   </div>
-  <p id="saveHint" class="saveHint" role="status"></p><button id="importLocal" type="button" class="ctrl" hidden></button>
+  <div id="reviewAuth" class="pickRow" hidden>
+   <button id="reviewLogin" type="button" class="ctrl">授权编辑</button>
+   <form id="reviewAuthForm" autocomplete="off" hidden>
+    <label>个人编辑码 <input type="password" id="reviewCode" autocomplete="off" spellcheck="false" required maxlength="64" aria-label="个人编辑码"></label>
+    <button class="ctrl" type="submit">验证并进入</button>
+   </form>
+   <button id="reviewLogout" type="button" class="ctrl" hidden>退出编辑</button>
+   <span id="reviewAuthMsg" role="status"></span>
+   <div id="reviewConflicts"></div>
+  </div>
+  <p id="saveHint" class="saveHint" role="status"></p>
   <p id="exportHint" role="status" hidden></p>
  </div>
  <p id="count" class="status" role="status"></p>
@@ -629,66 +651,20 @@ const options=values=>values.map(([val,txt])=>`<option value="${esc(val)}">${esc
 const rowLabel=p=>p?join([p.module,p.name]):"";
 const markChoices=["未处理","已阅","已补单","非问题"];
 $("reviewStatus").innerHTML=options([["","全部处理状态"],...markChoices.map(s=>[s,s])]);
-const marks=new Map(),pendingWrites=new Map(),writing=new Set(),legacy=new Map(),hashes=new Map();
-const fields=["status","remark","selected"];
-let shownIssues=[],storage,loading=false,revision=0,saveTimer,onlineOK=false,writeFailed=false;
-const saveWarning="当前浏览器无法持久保存。请在关闭前确认同步成功，或导出需要保留的条目。";
-const sharedSync=location.protocol==="https:" && /^https:\/\/[^\s/]+$/i.test(REVIEW_SYNC_ENDPOINT);
+// AINOTE-REVIEW-4 · legacy copy review. Keep the original four statuses and hashes.
+const sharedSync=location.protocol==="https:" && /^https:\/\/[a-z0-9.-]+$/i.test(REVIEW_SYNC_ENDPOINT);
 const reportId=location.pathname.replace(/\/index\.html$/i,"").replace(/\/+$/,"").replace(/%[0-9a-f]{2}/ig,m=>m.toUpperCase())||"/";
-const legacyKey="ainote:review:v1:"+JSON.stringify((DATA.env||[]).slice(0,5))+":";
-const legacyRun=reportId==="/test-reports/projects/AINOTE%20X5%20Pro/reports/2026-12-22-1714";
-const privateKey=location.protocol==="file:"?legacyKey:"ainote:review:private:"+reportId+":";
-const reviewKey=sharedSync?"ainote:review:shared:"+reportId+":":privateKey;
-const importButton=$("importLocal");
-function setSyncMessage(text,warn=false){
- $("saveHint").textContent=text;
- $("saveHint").classList.toggle("warn",warn);
- const hint=$("popBody").querySelector(".saveHint");
- if(hint){hint.textContent=text;hint.hidden=false;hint.classList.toggle("warn",warn)}
-}
-function showState(saved=false){
- if(!sharedSync){
-  setSyncMessage(storage?"仅保存在当前浏览器。跨设备同步尚未启用。可导出带截图、状态和备注的 HTML。":saveWarning,!storage);
-  return;
- }
- let state=onlineOK?(saved?"已保存到云端":"已连接共享复核"):"正在连接共享复核";
- if(pendingWrites.size)state="正在同步 "+pendingWrites.size+" 条更改";
- if(writeFailed)state=(pendingWrites.size?"还有 "+pendingWrites.size+" 条更改未上传":"共享连接异常")+"，将自动重试";
- setSyncMessage(state+"。所有访问者均可读写状态、备注和导出勾选，请勿填写敏感信息。"+(storage?"":saveWarning),writeFailed||!storage);
-}
-try{
- storage=window.localStorage;
- const key=reviewKey+"probe-"+Date.now();
- storage.setItem(key,"1");storage.removeItem(key);
-}catch{storage=null}
-function readMark(key,x){
- if(!storage)return;
- try{
-  const saved=JSON.parse(storage.getItem(key+x.id));
-  if(saved&&saved.original===x.original&&markChoices.includes(saved.status)&&typeof saved.remark==="string"){
-   return {original:x.original,status:saved.status,remark:saved.remark,selected:saved.selected===true,
-    dirty:fields.filter(k=>Array.isArray(saved.dirty)&&saved.dirty.includes(k))};
-  }
- }catch{}
-}
-for(const x of issues){
- const id=String(x.id);
- const local=readMark(privateKey,x)||(legacyRun&&readMark(legacyKey,x));
- const saved=sharedSync?readMark(reviewKey,x):local;
- if(sharedSync&&local&&(local.status!==markChoices[0]||local.remark||local.selected))legacy.set(id,local);
- const mark={original:x.original,status:saved?.status||markChoices[0],remark:saved?.remark||"",selected:!!saved?.selected};
- if(sharedSync&&saved?.dirty?.length)pendingWrites.set(id,new Set(saved.dirty));
- marks.set(id,mark);
-}
+const marks=new Map(), hashes=new Map(), records=new Map(), pendingWrites=new Map(), writing=new Set(), collisions=new Map(), blocked=new Set();
+const suffix={status:'legacyStatus',remark:'legacyNote',selected:'legacyPick'};
+const labels={status:'状态',remark:'备注',selected:'勾选'};
+const idOf=(id,key)=>id+'--'+suffix[key];
+const raw=(key,v)=>key==='selected'?(v?'1':'0'):v;
+const parse=(key,v)=>key==='selected'?v==='1':v;
+const readable=(key,v)=>key==='selected'?(v==='1'?'已选':'未选'):(v||'（空）');
 const reviewOf=x=>marks.get(String(x.id));
-function writeLocalMark(id,mark){
- if(!storage)return;
- try{
-  const dirty=[...(pendingWrites.get(id)||[])];
-  if(!dirty.length&&!mark.selected&&!mark.remark&&mark.status===markChoices[0]&&!legacyRun)storage.removeItem(reviewKey+id);
-  else storage.setItem(reviewKey+id,JSON.stringify({...mark,dirty}));
- }catch{storage=null;showState()}
-}
+for(const x of issues)marks.set(String(x.id),{original:x.original,status:markChoices[0],remark:'',selected:false});
+let shownIssues=[],saveTimer,onlineOK=false,writeFailed=false,loginPending=false,epoch=0,loading=false,editor='',access='',lease='',lastActivity=0,peers=[];
+const client=sharedSync?crypto.randomUUID():'';
 function hashOriginal(mark){
  if(!hashes.has(mark.original)){
   const data=new TextEncoder().encode(mark.original||"");
@@ -696,118 +672,260 @@ function hashOriginal(mark){
  }
  return hashes.get(mark.original);
 }
-async function sharedRecord(id,mark){
- return {reportId,caseId:id,originalHash:await hashOriginal(mark),status:mark.status,remark:mark.remark,selected:!!mark.selected};
+function setSyncMessage(text,warn=false){
+ $("saveHint").textContent=text;
+ $("saveHint").classList.toggle("warn",warn);
+ const hint=$("popBody").querySelector(".saveHint");
+ if(hint){hint.textContent=text;hint.hidden=false;hint.classList.toggle("warn",warn)}
 }
-async function api(path,method="GET",body){
- const response=await fetch(REVIEW_SYNC_ENDPOINT+path,{method,cache:"no-store",credentials:"omit",
-  signal:AbortSignal.timeout(12000),...(body?{headers:{"Content-Type":"application/json"},body:JSON.stringify(body),keepalive:method==="PUT"}:{})});
- if(!response.ok)throw Error("HTTP "+response.status);
- const data=await response.json();
- if(method!=="GET"&&data.ok!==true)throw Error("未确认写入");
- return data;
+function showState(){
+ const warn=writeFailed||collisions.size>0||blocked.size>0;
+ const state=!sharedSync?'离线查看 · 仅可勾选导出公开原文':!editor?
+  (writeFailed?'状态更新失败，稍后重试':'公开查看 · 勾选仅本页有效。授权后可查看备注、修改状态并同步勾选。'):
+  editor+' · '+(collisions.size?'有 '+collisions.size+' 处冲突，请核对后选择要保留的内容':blocked.size?'部分原文已变动，请勿覆盖历史记录':
+   writeFailed?(pendingWrites.size?'有未同步的更改，正在重试，请勿关闭页面':'同步异常，正在重试'):
+   pendingWrites.size?'正在同步 '+pendingWrites.size+' 项更改':'已同步 · 授权人员可见备注及勾选，处理状态公开');
+ setSyncMessage(state,!!warn);
+ $("reviewAuth").hidden=!sharedSync;
+ $("reviewLogin").hidden=!!editor;
+ $("reviewLogout").hidden=!editor;
+ $("reviewLogin").disabled=loginPending;
+ const links=[...new Set([...collisions.values()].map(x=>x.id))].map(id=>'<button class="ctrl" type="button" data-open="issue" data-id="'+esc(id)+'">处理 '+esc(id)+' 冲突</button>').join('');
+ if($("reviewConflicts").innerHTML!==links)$("reviewConflicts").innerHTML=links;
 }
-async function sendMark(id){
- if(writing.has(id)||!pendingWrites.has(id))return;
- const dirty=pendingWrites.get(id), mark={...marks.get(id)};
- writing.add(id);
- try{
-  await api("/v1/state","PUT",{...await sharedRecord(id,mark),fields:[...dirty]});
-  if(dirty===pendingWrites.get(id)){
-   pendingWrites.delete(id);
-  }else{
-   const next=pendingWrites.get(id);
-   for(const key of dirty)if(mark[key]===marks.get(id)[key])next.delete(key);
-   if(!next.size)pendingWrites.delete(id);
-  }
-  revision++;
-  writeLocalMark(id,marks.get(id));
-  onlineOK=true;
-  if(!pendingWrites.size)writeFailed=false;
- }catch{writeFailed=true}
- finally{
-  writing.delete(id);
-  showState(!pendingWrites.size);
-  if(pendingWrites.has(id)&&pendingWrites.get(id)!==dirty)queueFlush();
- }
+async function api(method,body,code=access,path='/v4/state'){
+ const headers=code?{Authorization:'Bearer '+code}:{};
+ if(body)headers['Content-Type']='application/json';
+ const response=await fetch(REVIEW_SYNC_ENDPOINT+path+(body?'':'?report='+encodeURIComponent(reportId)),
+  {method,headers,cache:'no-store',credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',
+   signal:AbortSignal.timeout(12000),...(body?{body:JSON.stringify({...body,reportId})}:{})});
+ if(response.status===401){if(code===access&&editor)signOut('授权已失效，已退出。');throw Error('unauthorized')}
+ if(!response.ok&&response.status!==409)throw Error('network');
+ const out=await response.json();
+ if(response.status===409)return {conflict:true,item:out.item};
+ if(method==='GET'?(out.reportId!==reportId||!Array.isArray(out.items)||!!code!==!!out.user):out.ok!==true)throw Error('format');
+ return out;
 }
-function queueFlush(){
+function signOut(reason){
+ endLease();
+ epoch++; editor=access='';onlineOK=writeFailed=loginPending=loading=false;peers=[];
  clearTimeout(saveTimer);
- saveTimer=setTimeout(flush,350);
+ pendingWrites.clear();writing.clear();records.clear();collisions.clear();blocked.clear();
+ for(const mark of marks.values()){mark.status=markChoices[0];mark.remark='';mark.selected=false}
+ if(dialog.open)dialog.close();
+ $("print").replaceChildren();$("popBody").replaceChildren();$("exportHint").hidden=true;
+ $("reviewCode").value='';$("reviewAuthForm").hidden=true;$("reviewAuthMsg").textContent=reason||'';
+ inspect=false; render();showState();
+ if(!reason)refreshShared();
 }
-async function flush(){
- const ids=[...pendingWrites.keys()].filter(id=>!writing.has(id));
- await Promise.all(Array.from({length:Math.min(4,ids.length)},async()=>{while(ids.length)await sendMark(ids.shift())}));
-}
-function saveMark(id,field){
- $("exportHint").hidden=true;
- if(sharedSync){
-  revision++;
-  pendingWrites.set(id,new Set([...(pendingWrites.get(id)||[]),field]));
-  queueFlush();
- }
- writeLocalMark(id,marks.get(id));
- showState();
-}
-function updateVisible(){
- const active=document.activeElement;
- if((inspect||$("reviewStatus").value)&&mode==="issue"&&!active?.matches(".markRemark"))render();
- for(const el of document.querySelectorAll(".markRemark,.markStatus,.pickIssue")){
-  const mark=marks.get(el.dataset.id);
-  if(!mark)continue;
-  if(el.matches(".pickIssue"))el.checked=mark.selected;
-  else if(el.matches(".markStatus"))el.value=el.dataset.mark=mark.status;
-  else if(el.value!==mark.remark&&el!==active)el.value=mark.remark;
- }
- updateCounts();
-}
-async function refreshShared(){
- if(!sharedSync||loading)return;
- loading=true;
- const before=revision;
- try{
-  const payload=await api("/v1/state?report="+encodeURIComponent(reportId));
-  if(payload.reportId!==reportId||!Array.isArray(payload.items))throw Error("报告不匹配");
-  for(const row of payload.items){
-   const id=String(row.caseId),mark=marks.get(id);
-   if(!mark||!markChoices.includes(row.status)||typeof row.remark!=="string"||row.originalHash!==await hashOriginal(mark))continue;
-   if(before!==revision)return;
-   legacy.delete(id);
-   for(const key of fields){
-    if(pendingWrites.get(id)?.has(key))continue;
-    if(key==="remark"&&document.activeElement?.matches(".markRemark")&&document.activeElement.dataset.id===id)continue;
-    mark[key]=key==="selected"?(row.selected===true||row.selected===1):row[key];
-   }
-   writeLocalMark(id,mark);
-  }
-  onlineOK=true;
-  if(!pendingWrites.size)writeFailed=false;
-  importButton.hidden=!legacy.size;
-  importButton.textContent="导入本机旧记录（"+legacy.size+" 条）";
-  updateVisible();
- }catch{writeFailed=true}
- finally{loading=false;showState()}
-}
-importButton.onclick=async()=>{
- if(!legacy.size||!confirm("将 "+legacy.size+" 条本机旧记录的状态、备注及导出勾选公开给所有访问者。已有云端记录会保留。确认公开导入？"))return;
- importButton.disabled=true;
- try{
-  const items=await Promise.all([...legacy].filter(([id])=>!pendingWrites.has(id)).map(([id,m])=>sharedRecord(id,m)));
-  for(let i=0;i<items.length;i+=30)await api("/v1/seed","POST",{items:items.slice(i,i+30)});
-  await refreshShared();
- }catch{setSyncMessage("导入未完成。本机旧记录仍保留，请稍后重试。",true)}
- finally{importButton.disabled=false}
+$("reviewLogin").onclick=()=>{
+ const form=$("reviewAuthForm");
+ form.hidden=!form.hidden;
+ if(!form.hidden)$("reviewCode").focus();
+ else $("reviewCode").value='';
 };
-showState();
+$("reviewLogout").onclick=()=>{
+ if((pendingWrites.size||collisions.size)&&!confirm('仍有未同步的内容，退出会放弃本页草稿。确定退出？'))return;
+ signOut('');
+};
+$("reviewAuthForm").onsubmit=async e=>{
+ e.preventDefault();
+ if(loginPending||editor)return;
+ const code=$("reviewCode").value.trim();$("reviewCode").value='';
+ if(!/^[a-f0-9]{64}$/.test(code)){$("reviewAuthMsg").textContent='请填写有效的个人编辑码。';return}
+ const round=++epoch;loginPending=true;loading=false;showState();$("reviewAuthMsg").textContent='正在验证…';
+ try{
+  const payload=await api('GET',null,code);
+  if(round!==epoch)return;
+  await applyState(payload,round,code);
+  if(round!==epoch)return;
+  $("reviewAuthForm").hidden=true;$("reviewAuthMsg").textContent='';
+ }catch(e){
+  if(round===epoch)signOut(e.message==='unauthorized'?'编辑码无效或已停用。':'暂时无法验证，请稍后再试。');
+ }finally{if(round===epoch){loginPending=false;showState()}}
+};
+function stamp(row){
+ return esc(row.author||'历史记录')+' · '+esc(new Date(row.updatedAt).toLocaleString('zh-CN',{hour12:false}));
+}
+function reviewDetails(id){
+ if(!editor)return '';
+ let parts=[],warnings=[];
+ for(const [key,label] of Object.entries(labels)){
+  const wire=idOf(id,key),row=records.get(wire),c=collisions.get(wire);
+  if(row)parts.push(label+' '+stamp(row));
+  if(blocked.has(wire))warnings.push('<div class="auditWarn">'+label+'对应的原文已变化，已暂停覆盖。</div>');
+  if(c)warnings.push('<div class="auditWarn" role="alert"><b>'+label+'有冲突</b> · '+stamp(c.remote)+
+   '<p>云端内容</p><pre>'+esc(readable(key,c.remote.remark))+'</pre><p>本页草稿</p><pre>'+esc(readable(key,raw(key,marks.get(id)[key])))+'</pre>'+
+   '<button type="button" class="ctrl" data-msg="'+esc(wire)+'" data-choice="remote" data-v="'+c.remote.version+'">采用云端</button> '+
+   '<button type="button" class="ctrl" data-msg="'+esc(wire)+'" data-choice="mine" data-v="'+c.remote.version+'">提交我的版本</button>'+
+   (key==='remark'?'<small> 也可先在备注框中合并两版内容。</small>':'')+'</div>');
+ }
+ const others=distinct(peers.filter(item=>item.client!==client&&item.caseId.startsWith(id+'--')).map(item=>item.name+' 正在编辑'+(labels[Object.keys(suffix).find(k=>idOf(id,k)===item.caseId)]||'')));
+ return (others.length?'<strong class="auditPeer">'+esc(others.join(' · '))+'</strong>':'')+parts.join('　')+warnings.join('');
+}
 function reviewControls(x,modal){
  const id=esc(x.id),mark=reviewOf(x);
  const choices=markChoices.map(s=>'<option'+(s===mark.status?' selected':'')+'>'+s+'</option>').join("");
  return '<div class="issueReview screenOnly">'+
   '<label class="pickLabel"><input type="checkbox" class="pickIssue" data-id="'+id+'" aria-label="选择 '+id+' 导出"'+(mark.selected?' checked':'')+'>选择导出</label>'+
-  '<label>状态<select class="markStatus" data-id="'+id+'" data-mark="'+mark.status+'" aria-label="'+id+' 处理状态">'+choices+'</select></label>'+
-  '<label class="noteLabel">备注<textarea class="markRemark" maxlength="4000" rows="1" data-id="'+id+'" aria-label="'+id+' 备注" placeholder="填写单号或复核意见" autocomplete="off">\n'+esc(mark.remark)+'</textarea></label></div>'+
-  (modal?'<p class="saveHint warn" role="status"'+(storage?' hidden':'')+'>'+saveWarning+'</p>':'');
+  '<label>状态<select class="markStatus" data-id="'+id+'" data-mark="'+mark.status+'" aria-label="'+id+' 处理状态"'+(!editor?' disabled':'')+'>'+choices+'</select></label>'+
+  (editor?'<label class="noteLabel">备注<textarea class="markRemark" maxlength="4000" rows="1" data-id="'+id+'" aria-label="'+id+' 备注" placeholder="填写单号或复核意见" autocomplete="off">\n'+esc(mark.remark)+'</textarea></label>':'')+'</div>'+
+  '<div class="auditDetails screenOnly" data-id="'+id+'">'+reviewDetails(x.id)+'</div>'+
+  (modal?'<p class="saveHint" role="status">'+esc($("saveHint").textContent)+'</p>':'');
 }
+function updateVisible(rebuild=false){
+ const active=document.activeElement;
+ if(rebuild||((inspect||$("reviewStatus").value)&&mode==="issue"&&!active?.matches(".markRemark,.markStatus,[data-choice]")))render();
+ for(const el of document.querySelectorAll(".markRemark,.markStatus,.pickIssue,.auditDetails")){
+  const id=el.dataset.id,mark=marks.get(id);
+  if(!mark)continue;
+  if(el.matches(".auditDetails")){
+   const html=reviewDetails(id);
+   if(el.innerHTML!==html)el.innerHTML=html;
+   continue;
+  }
+  const key=el.matches('.pickIssue')?'selected':el.matches('.markStatus')?'status':'remark';
+  el.disabled=blocked.has(idOf(id,key))||(key!=='selected'&&!editor);
+  if(key==='selected')el.checked=mark.selected;
+  else if(key==='status')el.value=el.dataset.mark=mark.status;
+  else if(el.value!==mark.remark&&el!==active)el.value=mark.remark;
+ }
+ updateCounts();showState();
+}
+function conflict(wire,remote){
+ const current=pendingWrites.get(wire);
+ if(!current)return;
+ if(!remote||remote.originalHash!==current.originalHash||remote.caseId!==wire){blocked.add(wire);return}
+ if(remote.remark===raw(current.key,marks.get(current.id)[current.key])){
+  records.set(wire,remote);pendingWrites.delete(wire);collisions.delete(wire);
+ }else collisions.set(wire,{...current,remote});
+}
+document.addEventListener('click',e=>{
+ const button=e.target.closest('[data-choice]');
+ if(!button||!editor)return;
+ const wire=button.dataset.msg,c=collisions.get(wire);
+ if(!c||String(c.remote.version)!==button.dataset.v)return;
+ records.set(wire,c.remote);collisions.delete(wire);pendingWrites.delete(wire);
+ if(button.dataset.choice==='remote')marks.get(c.id)[c.key]=parse(c.key,c.remote.remark);
+ else saveMark(c.id,c.key);
+ updateVisible();
+});
+function saveMark(id,key){
+ $("exportHint").hidden=true;
+ if(!editor)return;
+ const wire=idOf(id,key);
+ if(blocked.has(wire))return;
+ const prior=records.get(wire);
+ if(!pendingWrites.has(wire))pendingWrites.set(wire,{id,key,version:prior?.version||0,originalHash:prior?.originalHash});
+ if(collisions.has(wire))updateVisible();
+ else queueFlush();
+ showState();
+}
+function queueFlush(){
+ clearTimeout(saveTimer);saveTimer=setTimeout(flush,350);
+}
+async function sendMark(wire){
+ if(!editor||writing.has(wire)||collisions.has(wire)||blocked.has(wire)||!pendingWrites.has(wire))return;
+ const pending=pendingWrites.get(wire),{id,key,version}=pending;
+ const mark=marks.get(id),remark=raw(key,mark[key]),round=epoch;
+ writing.add(wire);
+ try{
+  const originalHash=pending.originalHash=await hashOriginal(mark);
+  if(round!==epoch)return;
+  const res=await api('PUT',{caseId:wire,remark,version,originalHash});
+  if(round!==epoch)return;
+  if(res.conflict){conflict(wire,res.item);return}
+  if(res.item?.caseId!==wire||res.item.version!==version+1||res.item.originalHash!==originalHash)throw Error('format');
+  records.set(wire,res.item);
+  if(remark===raw(key,mark[key]))pendingWrites.delete(wire);
+  else{pending.version=res.item.version;queueFlush()}
+  if(!pendingWrites.size)writeFailed=false;
+ }catch{if(round===epoch)writeFailed=true}
+ finally{
+  if(round===epoch){writing.delete(wire);showState()}
+ }
+}
+let flushing=false;
+async function flush(){
+ if(flushing||!editor)return;
+ flushing=true;
+ const ids=[...pendingWrites.keys()].filter(id=>!writing.has(id)&&!collisions.has(id)&&!blocked.has(id));
+ try{await Promise.all(Array.from({length:Math.min(4,ids.length)},async()=>{while(ids.length)await sendMark(ids.shift())}))}
+ finally{flushing=false;if(ids.length===0)updateVisible();if(!writeFailed&&pendingWrites.size>collisions.size+blocked.size)queueFlush()}
+}
+async function applyState(payload,round,code){
+ const checked=await Promise.all(payload.items.map(async row=>{
+  const wire=row.caseId,id=wire.split('--')[0],mark=marks.get(id);
+  const key=Object.keys(suffix).find(k=>idOf(id,k)===wire);
+  if(!mark||!key||(!code&&key!=='status')||typeof row.remark!=='string'||!Number.isSafeInteger(row.version)||row.version<1)return;
+  if(key==='status'&&!markChoices.includes(row.remark))return;
+  return {id,key,row,wire,originalHash:await hashOriginal(mark)};
+ }));
+ if(round!==epoch)return;
+ const initialLogin=!!code&&!editor;
+ if(initialLogin){
+  editor=payload.user;access=code;inspect=false;
+  for(const mark of marks.values())mark.selected=false;
+  records.clear();blocked.clear();
+  if(dialog.open)dialog.close();$("popBody").replaceChildren();
+ }
+ for(const item of checked){
+  if(!item)continue;
+  const {id,key,row,wire,originalHash}=item;
+  if(row.originalHash!==originalHash){blocked.add(wire);continue}
+  if((records.get(wire)?.version||0)>=row.version||writing.has(wire))continue;
+  if(pendingWrites.has(wire)){
+   pendingWrites.get(wire).originalHash=originalHash;
+   if((collisions.get(wire)?.remote.version||0)<row.version)conflict(wire,row);
+   continue;
+  }
+  const active=document.activeElement;
+  if(editor&&active?.dataset?.id===id&&active.matches(key==='remark'?'.markRemark':key==='status'?'.markStatus':'.pickIssue'))continue;
+  marks.get(id)[key]=parse(key,row.remark);records.set(wire,row);
+ }
+ peers=code?payload.peers||[]:[];
+ onlineOK=true;if(!pendingWrites.size)writeFailed=false;updateVisible(initialLogin);
+}
+async function refreshShared(){
+ if(!sharedSync||loading||loginPending||document.hidden)return;
+ const round=epoch,code=access;loading=true;
+ try{await applyState(await api('GET',null,code),round,code)}
+ catch{if(round===epoch)writeFailed=true}
+ finally{if(round===epoch){loading=false;showState()}}
+}
+let signals=Promise.resolve();
+function signal(wire,active){
+ const code=access;
+ signals=signals.then(async()=>{
+  const originalHash=await hashOriginal(marks.get(wire.split('--')[0]));
+  if(active&&code!==access)return;
+  await api('PUT',{client,active,caseId:wire,originalHash},code,'/v4/presence');
+ }).catch(()=>{});
+}
+function endLease(){
+ if(lease)signal(lease,false);
+ lease='';
+}
+document.addEventListener('focusin',e=>{
+ if(!editor||!e.target.matches('.markStatus,.markRemark,.pickIssue'))return;
+ lastActivity=Date.now();
+ const key=e.target.matches('.markRemark')?'remark':e.target.matches('.markStatus')?'status':'selected';
+ endLease();lease=idOf(e.target.dataset.id,key);signal(lease,true);
+});
+document.addEventListener('focusout',e=>{
+ if(e.target.matches('.markStatus,.markRemark,.pickIssue')){
+  endLease();
+  if(pendingWrites.size)flush();
+  if(sharedSync)setTimeout(refreshShared,400);
+ }
+});
+if(sharedSync){
+ setInterval(()=>{if(!lease)return;if(document.hidden||Date.now()-lastActivity>60000)endLease();else signal(lease,true)},8000);
+ window.addEventListener('beforeunload',e=>{if(pendingWrites.size){e.preventDefault();e.returnValue=''}});
+ window.addEventListener('pagehide',()=>{endLease();if(editor)signOut('已退出。')});
+ window.addEventListener('pageshow',e=>{if(e.persisted)refreshShared()});
+}
+showState();
 function updateCounts(){
  const n=issues.filter(x=>reviewOf(x).selected).length;
  const visible=shownIssues.filter(x=>reviewOf(x).selected).length;
@@ -832,7 +950,8 @@ function setSelected(selected){
 }
 function editReview(input){
  const id=input.dataset.id, mark=marks.get(id);
- if(!mark)return;
+ if(!mark||input.disabled||(!editor&&!input.matches(".pickIssue")))return;
+ lastActivity=Date.now();
  if(input.matches(".markRemark"))mark.remark=input.value;
  else if(input.matches(".pickIssue"))mark.selected=input.checked;
  else if(input.matches(".markStatus")&&markChoices.includes(input.value))mark.status=input.value;
@@ -864,6 +983,7 @@ $("exportSelected").onclick=()=>{
    reason:x.reason,img:validImage(x.img)?x.img:"",status,remark,module:p?.module||"",pageName:p?.name||"",path:p?.path||""};
  });
  if(!items.length)return;
+ if(editor&&items.some(x=>x.remark)&&!confirm("所选内容包含授权可见的备注。导出后文件可离线阅读，请仅与授权人员共享。确定导出？"))return;
  const hint=$("exportHint");
  hint.hidden=false;
  try{
@@ -1131,11 +1251,11 @@ topMatter();showChecks();more();setMode(mode);
 if(sharedSync){
  const pull=()=>{if(pendingWrites.size)flush();refreshShared()};
  pull();
- setInterval(()=>{if(!document.hidden)pull()},5000);
+ setInterval(()=>{if(!document.hidden)pull()},4000);
  window.addEventListener("online",pull);
- window.addEventListener("pagehide",flush);
- document.addEventListener("visibilitychange",()=>document.hidden?flush():pull());
- document.addEventListener("focusout",e=>{if(e.target.matches(".markRemark")){flush();setTimeout(refreshShared,100)}});
+
+ document.addEventListener("visibilitychange",()=>{if(document.hidden){endLease();flush()}else pull()});
+
 
 }
 })();
