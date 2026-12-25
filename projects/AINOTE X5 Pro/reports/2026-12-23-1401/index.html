@@ -1369,7 +1369,7 @@ function connectReview({rows,endpoint,hash,store,update,workflow}) {
    '.rv-bar{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;max-width:100%;font-size:13px}',
    '.rv-bar #reviewConnection{color:#204674;font-weight:600}.rv-bar .rv-btn,.rv-dialog .rv-btn,.rv-alert .rv-btn{color:#fff!important;background:#1457b8!important;border:1px solid #134d9b!important;padding:6px 12px;line-height:1.5;border-radius:7px;cursor:pointer;font-weight:600;font-size:13px;min-height:34px;white-space:normal}',
    '.rv-bar .rv-btn:hover,.rv-dialog .rv-btn:hover,.rv-alert .rv-btn:hover{background:#103f8a!important}.rv-alert .rv-btn{margin:4px 6px 0 0}',
-   '.rv-dialog{box-sizing:border-box;width:min(420px,94vw);max-width:94vw;max-height:90vh;height:auto;overflow:auto;padding:24px;border:1px solid #c6d9fa;border-radius:16px;background:#fff;color:#153560;box-shadow:0 10px 50px #0e346642;line-height:1.7}',
+   'dialog.rv-dialog[open]{box-sizing:border-box;width:min(420px,94vw);max-width:94vw;max-height:90vh;height:fit-content;min-height:0;margin:auto;overflow:auto;padding:24px;border:1px solid #c6d9fa;border-radius:16px;background:#fff;color:#153560;box-shadow:0 10px 50px #0e346642;line-height:1.7}',
    '.rv-dialog::backdrop{background:#0b224675}.rv-dialog h2{font-size:19px;color:#102f61;margin:0 0 8px}.rv-dialog input{box-sizing:border-box;display:block;color:#112948;background:white;border:1px solid #738eb5;border-radius:6px;padding:10px;width:100%;font-size:16px;margin:12px 0}.rv-dialog button+button{margin-left:10px}.rv-error{color:#942d16;font-size:14px}',
    '.rv-alert{overflow-wrap:anywhere;color:#683708;background:#fff5db;border:1px solid #ddb668;padding:12px;line-height:1.7;border-radius:8px;font-size:14px;margin:8px 0}.rv-alert pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;background:white;color:#12294b;padding:8px;border-radius:5px;max-height:14em;overflow:auto}',
    '.rv-source{font:normal 12px/1.6 system-ui;color:#304c73;white-space:normal;overflow-wrap:anywhere}.rv-source:empty{display:none}.peer-edit[hidden],.rv-alert[hidden],.rv-dialog:not([open]){display:none!important}',
@@ -1409,6 +1409,7 @@ function connectReview({rows,endpoint,hash,store,update,workflow}) {
     const i=[...entries.values()].find(i=>i.conflict);
     if(!i)return;
     (document.getElementById('reset')||document.getElementById('clear'))?.click();
+    const mode=document.getElementById('status-filter');if(mode){mode.value='all';document.getElementById('workflowFilter').value='';update()}
     showEditor(i.row);i.alert.scrollIntoView({block:'center'});
   });next.hidden=true;
   function showEditor(row){
@@ -1428,7 +1429,7 @@ function connectReview({rows,endpoint,hash,store,update,workflow}) {
     }
     const manual=document.getElementById('manual');if(manual)manual.value='';
     const fallback=document.getElementById('fallback');if(fallback?.open)fallback.close();
-    for(const el of document.querySelectorAll('#find,input[type=search]'))el.value='';
+    for(const el of document.querySelectorAll('#find,input[type=search],main input:not([type])'))el.value='';
     status();update();
   }
   function logout(){
@@ -1464,7 +1465,7 @@ function connectReview({rows,endpoint,hash,store,update,workflow}) {
     beat=setInterval(()=>{if(document.hidden||document.activeElement!==i.el||Date.now()-lastFocus>60000)end();else signal(i,true)},8000);
   }
   const stamp=t=>(t.author||'')+(t.author?' · ':'')+new Date(t.updatedAt).toLocaleString('zh-CN',{hour12:false})+' · v'+t.version;
-  function remember(i){store(i.row);renderState(i.row);update();status()}
+  function remember(i){store(i.row);renderState(i.row);if(i.field==='workflow'||!i.pending)update();status()}
   function apply(i,t,keep=false){
     i.version=t.version;i.held=null;i.conflict=null;i.failed=false;i.alert.hidden=true;i.alert.replaceChildren();
     if(i.field==='workflow')i.publicValue=t.remark;
@@ -1488,7 +1489,7 @@ function connectReview({rows,endpoint,hash,store,update,workflow}) {
   function queue(i,delay=350){
     if(!user||i.blocked)return;
     if(i.conflict){remember(i);return}
-    if(i.held&&i.held.remark!==i.el.value){conflict(i,i.held);remember(i);return}
+    if(i.held){if(i.held.remark===i.el.value)apply(i,i.held);else conflict(i,i.held);remember(i);return}
     i.pending=true;i.failed=false;clearTimeout(i.timer);i.timer=setTimeout(()=>save(i),delay);
     remember(i);
   }
@@ -1520,7 +1521,7 @@ function connectReview({rows,endpoint,hash,store,update,workflow}) {
   }
   function block(i){i.blocked=true;i.el.disabled=true;i.source.textContent='原文已变更，已暂停此字段，需管理员核对';renderState(i.row)}
   async function sync(data,current){
-    const peers=new Map(),list=[];
+    const peers=new Map(),list=[];let changed=false;
     for(const t of data.items){
       const i=entries.get(t.caseId);if(!i||(!user&&i.field!=='workflow')||i.sending||i.blocked||!Number.isSafeInteger(t.version)||t.version<=i.version||typeof t.remark!=='string')continue;
       if(i.field==='workflow'&&!workflow.includes(t.remark))continue;
@@ -1537,7 +1538,7 @@ function connectReview({rows,endpoint,hash,store,update,workflow}) {
         i.held=t;i.source.textContent='他人已更新，移开焦点可查看，继续编辑将保留两版';
         continue;
       }else apply(i,t);
-      store(i.row);renderState(i.row);
+      store(i.row);renderState(i.row);changed=true;
     }
     for(const p of data.peers||[]){
       const i=entries.get(p.caseId);if(!user||!i||p.client===client||p.originalHash!==await hash(i.row))continue;
@@ -1545,7 +1546,7 @@ function connectReview({rows,endpoint,hash,store,update,workflow}) {
     }
     if(epoch!==current)return;
     for(const [row,tag] of badges){const who=peers.get(row);tag.hidden=!who;tag.textContent=who?'正在编辑 · '+[...who].join('、'):''}
-    status();update();
+    status();if(changed)update();
   }
   async function pull(){
     if(reading||document.hidden||authBusy)return;
@@ -1572,7 +1573,7 @@ function connectReview({rows,endpoint,hash,store,update,workflow}) {
     }catch(err){if(current===epoch){if(user)reset();error.textContent=err.message==='unauthorized'?'访问码无效或已停用。':'连接失败，请稍后重试。'}}
     finally{authBusy=false;submit.disabled=false}
   };
-  dialog.addEventListener('close',()=>{input.value='';if(!user)epoch++});
+  dialog.addEventListener('close',()=>{input.value='';if(!user){epoch++;reading=false}});
   for(const row of rows){
     const badge=make('span','peer-edit');badge.hidden=true;badge.setAttribute('role','status');
     (row.querySelector('.reviewflag,.row')||row.firstElementChild).after(badge);badges.set(row,badge);
