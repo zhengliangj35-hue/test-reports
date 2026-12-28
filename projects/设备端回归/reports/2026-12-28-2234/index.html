@@ -1,0 +1,1297 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src https://report-review-sync-37d44ccba49e.pages.dev; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer"><title>设备端综合回归报告</title><style>
+:root{--ink:#10294e;--muted:#4d6382;--line:#d6e1f1;--blue:#204fcf;--navy:#143989;--soft:#ecf3ff;--paper:#fff;--bg:#f3f7fd;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.65 system-ui,"Microsoft YaHei",sans-serif;overflow-wrap:anywhere}
+button,select,input,textarea{max-width:100%;min-width:0;border:1px solid #becfe6;border-radius:8px;background:white;color:var(--ink);font:inherit;font-size:14px;padding:7px 11px}
+button,select,summary{cursor:pointer}
+button:hover,select:hover{background:var(--soft);border-color:#8ba9eb}
+:focus-visible{outline:3px solid #4d7dff;outline-offset:3px}
+a{color:#1948bd;text-decoration:none}a:hover{text-decoration:underline}a,button,summary,select{-webkit-tap-highlight-color:transparent}
+h1,h2,h3,h4,p{margin:0}h1{font-size:clamp(24px,2.4vw,33px);line-height:1.35}h2{font-size:18px}h3{font-size:17px;line-height:1.5}
+h4,.actual-box b,.basis b{font-size:14px;color:var(--navy);margin:0 0 5px}
+[hidden]{display:none!important}
+.wrap{max-width:1420px;padding:0 clamp(16px,3.4vw,48px);margin:auto}
+.top,.brand,.navlinks,.attrs,.stathead,.toolbar,.group header,h2,.meta,.issue-tools,.edit-top,footer,.kicker,.copyline{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.top,footer{justify-content:space-between;padding-block:19px}
+.brand{font-size:17px;color:#12358f;font-weight:750;letter-spacing:.03em;line-height:1.4}
+.brand img{border-radius:11px;box-shadow:0 5px 13px #2454d924}.brand small{display:block;font-size:12px;color:#485f7d;letter-spacing:.08em}
+.top a,.primary{line-height:1.5;font-weight:600;padding:8px 14px;border-radius:8px;font-size:14px}
+.top a:hover{text-decoration:none}
+.back{border:1px solid #bdd0ee;background:white}.back:hover{background:var(--soft)}
+.home,.primary{color:white;background:var(--blue);border:1px solid var(--blue)}.home:hover,.primary:hover{background:#12358f;border-color:#12358f}
+.overview,.brief,aside,.filters,article,#empty{border-radius:15px;background:var(--paper);border:1px solid var(--line);box-shadow:0 4px 15px #153a8306}
+.overview{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(445px,1fr);overflow:hidden;border:0;box-shadow:0 8px 26px #173e8511}
+.hero{padding:28px 30px;background:radial-gradient(ellipse at 105% 120%,#4088f3 0%,transparent 57%),linear-gradient(125deg,#15378e,#2353d3 80%);color:white;display:flex;flex-direction:column;justify-content:center}
+.hero p{margin-top:8px;line-height:1.55;color:#edf4ff}.hero p:empty{display:none}
+.kicker,.attrs{font-size:13px;color:#eff6ff;gap:7px 11px}.kicker{margin-bottom:13px;letter-spacing:.05em}.kicker span{font-weight:650;border-radius:6px;background:#ffffff21;border:1px solid #ffffff4d;color:white;padding:1px 9px}
+.attrs{margin-top:18px}.attrs span+span:before{content:"";display:inline-block;height:10px;width:1px;background:#ffffff7e;margin-right:11px}
+.metrics{padding:24px 26px;display:flex;flex-direction:column;justify-content:center}
+.stathead{justify-content:space-between;font-weight:600;font-size:14px;color:#425a78;line-height:1.3}
+.stathead strong{font-size:28px;color:var(--ink);font-variant-numeric:tabular-nums}.stathead>span{font-size:12px;font-weight:400;color:var(--muted)}
+.bar{display:flex;gap:3px;overflow:hidden;border-radius:8px;height:9px;margin:13px 0 16px}.bar span,.metric i{background:var(--tone)}
+.stats{display:grid;gap:6px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.pass{--tone:#148167;--fg:#06654e;--tint:#e7f7f2}.fail{--tone:#cf3e43;--fg:#a52231;--tint:#ffedef}
+.part{--tone:#c9750e;--fg:#8a4c08;--tint:#fff4dc}.block{--tone:#8052b7;--fg:#654092;--tint:#f5edff}
+.skip{--tone:#75879f;--fg:#475b74;--tint:#edf1f6}.obs{--tone:#3171d0;--fg:#2357a7;--tint:#e9f2ff}
+.metric{display:flex;align-items:center;justify-content:space-between;gap:4px;background:#f6f9fd;border:1px solid transparent;padding:7px 10px}
+.metric span{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:#334b6e}
+.metric i{height:8px;width:8px;border-radius:50%}.metric strong{font-size:21px;color:var(--ink);line-height:1.5}
+.metric:hover,.metric[aria-pressed=true]{background:var(--tint);border-color:var(--tone)}
+.brief{margin:16px 0 22px;padding:18px 23px}.brief h2:before,.filters:before{content:"";width:4px;height:17px;background:var(--blue);border-radius:4px}
+.brief p{margin-top:7px;white-space:pre-wrap}.brief ul{padding-left:20px;margin:8px 0 0;color:#425a76;font-size:14px}
+.brief li::marker{color:#4c7df0}.brief li+li{margin-top:4px}
+#work{display:grid;grid-template-columns:252px minmax(0,1fr);gap:20px;align-items:start;scroll-margin-top:10px}
+aside,.filters{position:sticky;top:10px;z-index:2}
+aside{padding:16px 11px;max-height:calc(100vh - 20px);overflow:auto}aside h2{font-size:16px;margin:0 9px 11px}
+.module{width:100%;border:0;text-align:left;display:flex;align-items:baseline;gap:8px;padding:8px 9px;font-size:14px;line-height:1.5;color:#314e73}
+.module small{color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}.module span{flex:1}
+.module em{font-size:12px;color:#a52231;background:#ffedef;border-radius:5px;min-width:21px;text-align:center;padding:1px 4px;font-weight:600;font-style:normal}
+.module b{margin-left:auto;font-size:13px;min-width:16px;text-align:right}
+.module[aria-pressed=true]{color:#1743b0;background:#e7efff;font-weight:700}
+.footnote,.guide{color:var(--muted);font-size:13px;line-height:1.6}.footnote{border-top:1px solid var(--line);margin:14px 10px 7px;padding-top:11px}
+aside a{display:inline-block;margin:5px 10px 0;font-size:14px}.maincol{min-width:0}
+.filters{padding:14px 17px;box-shadow:0 5px 16px #1438700d}.filters:before{display:none}
+.fields{display:grid;grid-template-columns:minmax(100px,1fr) auto auto auto;gap:10px}.toolbar{margin-top:9px;font-size:14px;gap:7px 10px}
+.toolbar button,.copyline button{font-size:13px;padding:5px 10px}#info{margin-right:auto}.guide{margin-top:6px}
+.group,article{scroll-margin-top:var(--offset,164px)}.group header{margin:20px 2px 12px;gap:7px 15px}
+.group header small{color:#1b4bbf;font-size:14px;background:#e4edff;padding:1px 8px;border-radius:7px}
+.owner,.mcount,.issue-tools,.basis,footer{color:var(--muted);font-size:14px}.mcount{margin-left:auto}
+article{padding:18px 21px 12px;margin-bottom:13px}article:target{outline:2px solid #6792fe;outline-offset:1px}article.fail{border-left:4px solid #ce3845}
+.meta{gap:6px 11px}.stamp{line-height:1.5;color:var(--fg);background:var(--tint);font-size:13px;font-weight:700;padding:3px 10px;border-radius:6px}
+.code{font:600 14px/1.5 Consolas,monospace;letter-spacing:.02em}.meta h3{flex:1;min-width:min(100%,240px)}
+.issue-tools{gap:7px;margin:10px 0 13px}.issue-tools .primary{margin-left:auto}.reviewflag{color:#183c79;background:var(--soft);border-radius:6px;font-weight:650;font-size:14px;padding:2px 9px}
+.peer-edit{color:#734209;background:#fff1d8;border-radius:7px;font-size:13px;padding:3px 8px}
+.primary[aria-expanded=true]{background:#eaf1ff;color:#193e9c;border-color:#a2bdfb}
+.editor{border:1px solid #bfd4fe;padding:14px;border-radius:9px;background:#f1f6ff;margin-bottom:12px}
+.edit-top{justify-content:space-between}.editor label{font-size:14px;font-weight:600}.saved{font-size:13px;color:#1b467b}
+.edit-grid,.compare{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:9px}.editor textarea{display:block;width:100%;resize:vertical;font-weight:400;margin-top:5px}.editor .rv-source{display:block}
+.actual-box{display:grid;grid-template-columns:65px minmax(0,1fr);background:#f3f7fe;border-radius:9px;padding:12px 14px;gap:8px}
+.actual-box p,.compare p,.basis{white-space:pre-wrap}.actual-box b{margin-top:1px}.compare>div{padding:13px 15px;border-radius:9px;background:#f6f8fc;font-size:14px}.compare>div:only-child{grid-column:1/-1}
+details{margin-top:12px}summary{color:#1a47af;font-size:14px;font-weight:600}summary:hover{text-decoration:underline}
+.basis,.inspect>h4{margin-top:12px}.photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,154px),1fr));gap:10px}.proof{padding:0;overflow:hidden;cursor:zoom-in}
+.proof img{display:block;background:#f6f8fb;width:100%;height:166px;object-fit:contain}.proof span{display:block;padding:7px;font-size:12px}
+.copyline{justify-content:end;gap:4px;margin-top:7px}.copyline button{border:none;color:#1a47af}.copyline button:hover{text-decoration:underline}
+#empty{padding:36px;text-align:center;margin-top:15px}
+dialog{padding:17px;border:1px solid #ccdaef;border-radius:14px;color:var(--ink);max-width:min(94vw,1300px);max-height:92vh}dialog::backdrop{background:#0b1b3aca}
+dialog .toolbar{margin:0 0 12px}dialog .toolbar b{margin-right:auto}.scroll{overflow:auto;max-height:76vh}#picture{display:block;margin:auto;max-height:76vh;max-width:100%;cursor:zoom-in}#picture.enlarged{max-height:none;max-width:none;cursor:zoom-out}
+#manual{width:100%}#fallback{width:min(92vw,620px)}#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#0f2f61;color:white;border-radius:9px;padding:9px 18px;z-index:6}
+@media(max-width:1090px){#work{grid-template-columns:210px minmax(0,1fr);gap:14px}.wrap{padding-inline:16px}.metrics{padding:18px}.overview{grid-template-columns:minmax(0,1fr) minmax(430px,1fr)}.fields{gap:6px}.hero{padding:22px}}
+@media(max-width:920px){.overview,#work{display:block}aside,.filters{position:static;max-height:none}.modules{display:flex;flex-wrap:wrap;gap:4px}.module{width:auto;padding:6px 8px;background:#f6f9fd}.module b{min-width:0}.footnote,aside a{display:none}aside{margin-bottom:12px}.metric{padding:5px 14px}.attrs{margin-top:11px}.metric span{font-size:14px}}
+@media(max-width:610px){.wrap{padding-inline:12px}.top{gap:12px;padding-block:13px}.top a{padding:7px 9px;font-size:13px}.brand{font-size:16px;gap:7px}.brand img{width:36px;height:36px}.navlinks{gap:6px}
+.metrics,.brief,.filters,article{padding:14px}.metric{padding:6px 4px;justify-content:center;flex-direction:column;gap:0}.metric span{font-size:12px}.hero{padding:20px 16px}.kicker{margin-bottom:9px}.attrs{font-size:12px}.brief{margin:13px 0}.fields{grid-template-columns:1fr 1fr auto}.fields input{grid-column:1/-1}.fields>*{font-size:13px;padding:7px 5px}
+.edit-grid,.compare,.actual-box{grid-template-columns:1fr}.actual-box{gap:0}.group header{gap:4px 8px}.owner{font-size:13px}.group h2{font-size:17px}.issue-tools{font-size:13px;gap:5px}.primary{padding:7px 10px}
+.module{font-size:13px}.module small{display:none}.module b{font-size:12px}.meta h3{font-size:16px}.guide{font-size:12px}.copyline{margin-bottom:-5px}}
+@media print{body{background:white}.top,.wrap{max-width:none;padding-inline:0}aside,.filters,.navlinks,.editor,.copyline,.primary,dialog,#toast,.peer-edit,.stathead>span{display:none!important}
+#work,.overview{display:block}.overview,.brief,article{box-shadow:none}.hero,.hero *{background:white!important;color:#122a4a!important}.hero,.metrics{padding:10px}article,.proof,.group header{break-inside:avoid}summary{display:none}details::details-content{display:block!important;content-visibility:visible!important}a{color:inherit}}
+</style></head>
+<body data-run="8808e7720f23df06b254"><div id="overview"></div>
+<nav class="wrap top" aria-label="报告导航"><div class="brand"><img width="42" height="42" alt="" src="data:image/png;base64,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"><div>思必驰<small>思必驰测试质量部</small></div></div>
+<div class="navlinks"><a class="back" href="../../index.html">← 返回项目报告</a><a class="home" href="../../../../index.html">报告中心</a></div></nav>
+<main class="wrap"><section class="overview">
+<div class="hero"><div class="kicker"><span>公开版</span> 自动化测试报告</div>
+<h1>设备端综合回归报告</h1><p>真机验证 · 脱敏结果与复测记录</p><div class="attrs"><span>2026-12-28</span><span>综合回归 · 01</span></div></div>
+<section class="metrics" aria-label="选择结论以筛选用例"><div class="stathead"><div><strong>75</strong> 条用例　·　11 个模块</div><span>点击数字筛选</span></div>
+<div class="bar" aria-hidden="true"><span class="pass" style="flex:47"></span><span class="fail" style="flex:6"></span><span class="part" style="flex:4"></span><span class="block" style="flex:9"></span><span class="skip" style="flex:4"></span><span class="obs" style="flex:5"></span></div><div class="stats"><button class="metric pass" data-state="通过" aria-pressed="false"><span><i></i>通过</span><strong>47</strong></button><button class="metric fail" data-state="失败" aria-pressed="false"><span><i></i>失败</span><strong>6</strong></button><button class="metric part" data-state="部分" aria-pressed="false"><span><i></i>部分验证</span><strong>4</strong></button><button class="metric block" data-state="受阻" aria-pressed="false"><span><i></i>受阻</span><strong>9</strong></button><button class="metric skip" data-state="未测" aria-pressed="false"><span><i></i>未测</span><strong>4</strong></button><button class="metric obs" data-state="观察" aria-pressed="false"><span><i></i>仅观察</span><strong>5</strong></button></div></section>
+</section>
+<section class="brief"><h2>本轮结论</h2><p>建议修复 6 项问题后再验收。优先检查待办时间、文档排版和项目视图。其余问题涉及问答返回、界面语言和生成反馈。</p><ul><li>点击失败数字可筛选问题，展开条目可查看复现路径。复测已合并到对应条目。</li><li>本页仅列脱敏结论，具体设备、内部依据、人员及现场证据保留在本地。部分、观察、受阻和未测均不计通过。</li><li>公开显示报告和处理状态。备注仅供授权成员查看与编辑，请勿在公开内容中补充内部资料。</li></ul></section>
+<div id="work"><aside><h2>按模块查看</h2><div class="modules"><button class="module" data-mod="" aria-pressed="true"><span>全部模块</span><b>75</b></button><button class="module" data-mod="M01" aria-pressed="false"><small>M01</small><span>本地数据</span><b>4</b></button><button class="module" data-mod="M02" aria-pressed="false"><small>M02</small><span>录音控制</span><b>4</b></button><button class="module" data-mod="M03" aria-pressed="false"><small>M03</small><span>系统兼容性</span><b>4</b></button><button class="module" data-mod="M04" aria-pressed="false"><small>M04</small><span>文档编辑</span><em title="1 条失败" aria-label="1 条失败">1</em><b>6</b></button><button class="module" data-mod="M05" aria-pressed="false"><small>M05</small><span>智能助手</span><em title="1 条失败" aria-label="1 条失败">1</em><b>12</b></button><button class="module" data-mod="M06" aria-pressed="false"><small>M06</small><span>离线操作</span><b>8</b></button><button class="module" data-mod="M07" aria-pressed="false"><small>M07</small><span>语音处理</span><b>5</b></button><button class="module" data-mod="M08" aria-pressed="false"><small>M08</small><span>总结模板</span><b>11</b></button><button class="module" data-mod="M09" aria-pressed="false"><small>M09</small><span>语言与时间</span><em title="1 条失败" aria-label="1 条失败">1</em><b>5</b></button><button class="module" data-mod="M10" aria-pressed="false"><small>M10</small><span>屏幕锁定</span><b>4</b></button><button class="module" data-mod="M11" aria-pressed="false"><small>M11</small><span>项目与知识库</span><em title="3 条失败" aria-label="3 条失败">3</em><b>12</b></button></div>
+<div class="footnote">右侧数字为模块用例数。红色标记为失败数。</div><a href="#overview">↑ 返回概览</a></aside>
+<div class="maincol"><section class="filters" aria-label="用例筛选">
+<div class="fields"><input id="find" type="search" placeholder="搜索编号、场景或结果" aria-label="搜索用例">
+<select id="verdict" aria-label="测试结论"><option value="">全部结论</option><option value="通过">通过（47）</option><option value="失败">失败（6）</option><option value="部分">部分验证（4）</option><option value="受阻">受阻（9）</option><option value="未测">未测（4）</option><option value="观察">仅观察（5）</option></select>
+<select id="reviewFilter" aria-label="处理状态"><option value="">全部处理状态</option><option>打开</option><option>已解决</option><option>关闭</option><option>重新打开</option><option>已挂起</option><option>设计如此</option><option>帮我复现</option></select>
+<button id="reset">重置</button></div>
+<div class="toolbar"><b id="info" aria-live="polite">共 75 条</b><button id="expand">展开详情</button><button id="print">打印</button></div>
+<div class="guide">原始结论与处理状态分开记录。登录后可查看和编辑备注。</div></section>
+<div id="empty" hidden>没有匹配的用例。请调整筛选条件。 <button id="clear">重置筛选</button></div>
+<section class="group" id="module-M01" data-mid="M01"><header><h2><small>M01</small>本地数据</h2><span class="mcount">4 条</span></header><article id="case-C01-01" class="part" data-code="C01-01" data-status="部分" data-module="M01" data-sha="148013beefaae8f064997c93f86a88541d239943986b669df0a59e02d79f22d9">
+<div class="meta"><span class="stamp">部分验证</span><a class="code" href="#case-C01-01">C01-01</a><h3>新建与回读</h3></div>
+<div class="issue-tools"><span>处理状态</span><span class="reviewflag">打开</span>
+<button class="primary" data-edit aria-expanded="false" aria-controls="edit-C01-01">编辑问题单</button></div>
+<div class="editor" id="edit-C01-01" hidden>
+<div class="edit-top"><label>处理状态 <select class="review" aria-label="C01-01 处理状态"><option selected>打开</option><option>已解决</option><option>关闭</option><option>重新打开</option><option>已挂起</option><option>设计如此</option><option>帮我复现</option></select></label>
+<span class="saved" role="status"></span></div>
+<div class="edit-grid"><label>开发备注<textarea class="devNote" rows="3" maxlength="4000" placeholder="原因、修改内容与修复版本"></textarea></label>
+<label>测试备注<textarea class="testNote" rows="3" maxlength="4000" placeholder="复测环境、现象与结论"></textarea></label></div></div>
+<div class="actual-box"><b>实际结果</b><p class="actual">正文可读，内部处理状态尚需独立证明。</p></div>
+<div class="copyline"><button data-copy>复制用例</button><button data-link>复制链接</button></div></article>
+<article id="case-C01-02" class="pass" data-code="C01-02" data-status="通过" data-module="M01" data-sha="dcf4f250fc6d380a09448d365c5c31fbe304ff98e3320e2c12883c6918405909">
+<div class="meta"><span class="stamp">通过</span><a class="code" href="#case-C01-02">C01-02</a><h3>访问设置</h3></div>
+<div class="issue-tools"><span>处理状态</span><span class="reviewflag">关闭</span>
+<button class="primary" data-edit aria-expanded="false" aria-controls="edit-C01-02">编辑问题单</button></div>
+<div class="editor" id="edit-C01-02" hidden>
+<div class="edit-top"><label>处理状态 <select class="review" aria-label="C01-02 处理状态"><option>打开</option><option>已解决</option><option selected>关闭</option><option>重新打开</option><option>已挂起</option><option>设计如此</option><option>帮我复现</option></select></label>
+<span class="saved" role="status"></span></div>
+<div class="edit-grid"><label>开发备注<textarea class="devNote" rows="3" maxlength="4000" placeholder="原因、修改内容与修复版本"></textarea></label>
+<label>测试备注<textarea class="testNote" rows="3" maxlength="4000" placeholder="复测环境、现象与结论"></textarea></label></div></div>
+<div class="actual-box"><b>实际结果</b><p class="actual">首次引导与取消返回符合预期。</p></div>
+<div class="copyline"><button data-copy>复制用例</button><button data-link>复制链接</button></div></article>
+<article id="case-C01-03" class="block" data-code="C01-03" data-status="受阻" data-module="M01" data-sha="72da6171f515c8893a59a43befeef7a3534249a245b631a775945d37acc073bf">
+<div class="meta"><span class="stamp">受阻</span><a class="code" href="#case-C01-03">C01-03</a><h3>本地处理状态</h3></div>
+<div class="issue-tools"><span>处理状态</span><span class="reviewflag">已挂起</span>
+<button class="primary" data-edit aria-expanded="false" aria-controls="edit-C01-03">编辑问题单</button></div>
+<div class="editor" id="edit-C01-03" hidden>
+<div class="edit-top"><label>处理状态 <select class="review" aria-label="C01-03 处理状态"><option>打开</option><option>已解决</option><option>关闭</option><option>重新打开</option><option selected>已挂起</option><option>设计如此</option><option>帮我复现</option></select></label>
+<span class="saved" role="status"></span></div>
+<div class="edit-grid"><label>开发备注<textarea class="devNote" rows="3" maxlength="4000" placeholder="原因、修改内容与修复版本"></textarea></label>
+<label>测试备注<textarea class="testNote" rows="3" maxlength="4000" placeholder="复测环境、现象与结论"></textarea></label></div></div>
+<div class="actual-box"><b>实际结果</b><p class="actual">缺逐项验收记录。</p></div>
+<div class="copyline"><button data-copy>复制用例</button><button data-link>复制链接</button></div></article>
+<article id="case-C01-04" class="block" data-code="C01-04" data-status="受阻" data-module="M01" data-sha="b00e3d0b9e22a221038a91f1f1e4ad8428f8c30270586c929cbd8bb386f9f154">
+<div class="meta"><span class="stamp">受阻</span><a class="code" href="#case-C01-04">C01-04</a><h3>历史数据</h3></div>
+<div class="issue-tools"><span>处理状态</span><span class="reviewflag">已挂起</span>
+<button class="primary" data-edit aria-expanded="false" aria-controls="edit-C01-04">编辑问题单</button></div>
+<div class="editor" id="edit-C01-04" hidden>
+<div class="edit-top"><label>处理状态 <select class="review" aria-label="C01-04 处理状态"><option>打开</option><option>已解决</option><option>关闭</option><option>重新打开</option><option selected>已挂起</option><option>设计如此</option><option>帮我复现</option></select></label>
+<span class="saved" role="status"></span></div>
+<div class="edit-grid"><label>开发备注<textarea class="devNote" rows="3" maxlength="4000" placeholder="原因、修改内容与修复版本"></textarea></label>
+<label>测试备注<textarea class="testNote" rows="3" maxlength="4000" placeholder="复测环境、现象与结论"></textarea></label></div></div>
+<div class="actual-box"><b>实际结果</b><p class="actual">缺首次下载的对照状态。</p></div>
+<div class="copyline"><button data-copy>复制用例</button><button data-link>复制链接</button></div></article></section><section class="group" id="module-M02" data-mid="M02"><header><h2><small>M02</small>录音控制</h2><span class="mcount">4 条</span></header><article id="case-C02-01" class="pass" data-code="C02-01" data-status="通过" data-module="M02" data-sha="71d3d7292c83c6b1f72ab8d424f7116606f872fbd030f47cdea2ef80044bf4c6">
+<div class="meta"><span class="stamp">通过</span><a class="code" href="#case-C02-01">C02-01</a><h3>当前状态</h3></div>
+<div class="issue-tools"><span>处理状态</span><span class="reviewflag">关闭</span>
+<button class="primary" data-edit aria-expanded="false" aria-controls="edit-C02-01">编辑问题单</button></div>
+<div class="editor" id="edit-C02-01" hidden>
+<div class="edit-top"><label>处理状态 <select class="review" aria-label="C02-01 处理状态"><option>打开</option><option>已解决</option><option selected>关闭</option><option>重新打开</option><option>已挂起</option><option>设计如此</option><option>帮我复现</option></select></label>
+<span class="saved" role="status"></span></div>
+<div class="edit-grid"><label>开发备注<textarea class="devNote" rows="3" maxlength="4000" placeholder="原因、修改内容与修复版本"></textarea></label>
+<label>测试备注<textarea class="testNote" rows="3" maxlength="4000" placeholder="复测环境、现象与结论"></textarea></label></div></div>
+<div class="actual-box"><b>实际结果</b><p class="actual">关闭状态和控制提示一致。</p></div>
+<div class="copyline"><button data-copy>复制用例</button><button data-link>复制链接</button></div></article>
+<article id="case-C02-02" class="obs" data-code="C02-02" data-status="观察" data-module="M02" data-sha="7b56c5db9f9314301f2b1aa04b63cfb1af06b29632f9ba3015f40a80dc550033">
+<div class="meta"><span class="stamp">仅观察</span><a class="code" href="#case-C02-02">C02-02</a><h3>帮助操作</h3></div>
+<div class="issue-tools"><span>处理状态</span><span class="reviewflag">已挂起</span>
+<button class="primary" data-edit aria-expanded="false" aria-controls="edit-C02-02">编辑问题单</button></div>
+<div class="editor" id="edit-C02-02" hidden>
+<div class="edit-top"><label>处理状态 <select class="review" aria-label="C02-02 处理状态"><option>打开</option><option>已解决</option><option>关闭</option><option>重新打开</option><option selected>已挂起</option><option>设计如此</option><option>帮我复现</option></select></label>
+<span class="saved" role="status"></span></div>
+<div class="edit-grid"><label>开发备注<textarea class="devNote" rows="3" maxlength="4000" placeholder="原因、修改内容与修复版本"></textarea></label>
+<label>测试备注<textarea class="testNote" rows="3" maxlength="4000" placeholder="复测环境、现象与结论"></textarea></label></div></div>
+<div class="actual-box"><b>实际结果</b><p class="actual">点按后没有捕获新说明，需核对交互。</p></div>
+<div class="copyline"><button data-copy>复制用例</button><button data-link>复制链接</button></div></article>
+<article id="case-C02-03" class="block" data-code="C02-03" data-status="受阻" data-module="M02" data-sha="0d261f589b171e4b1261295b7523e64b40977450b8bf64aac574230ff12738e6">
+<div class="meta"><span class="stamp">受阻</span><a class="code" href="#case-C02-03">C02-03</a><h3>录音状态转换</h3></div>
+<div class="issue-tools"><span>处理状态</span><span class="reviewflag">已挂起</span>
+<button class="primary" data-edit aria-expanded="false" aria-controls="edit-C02-03">编辑问题单</button></div>
+<div class="editor" id="edit-C02-03" hidden>
+<div class="edit-top"><label>处理状态 <select class="review" aria-label="C02-03 处理状态"><option>打开</option><option>已解决</option><option>关闭</option><option>重新打开</option><option selected>已挂起</option><option>设计如此</option><option>帮我复现</option></select></label>
+<span class="saved" role="status"></span></div>
+<div class="edit-grid"><label>开发备注<textarea class="devNote" rows="3" maxlength="4000" placeholder="原因、修改内容与修复版本"></textarea></label>
+<label>测试备注<textarea class="testNote" rows="3" maxlength="4000" placeholder="复测环境、现象与结论"></textarea></label></div></div>
+<div class="actual-box"><b>实际结果</b><p class="actual">缺现场操作和录音条件。</p></div>
+<div class="copyline"><button data-copy>复制用例</button><button data-link>复制链接</button></div></article>
+<article id="case-C02-04" class="block" data-code="C02-04" data-status="受阻" data-module="M02" data-sha="5f87e64e0b420792f22d4f29acdbdcb968115f1988e6c40ac88cf92472c1ffe0">
+<div class="meta"><span class="stamp">受阻</span><a class="code" href="#case-C02-04">C02-04</a><h3>结束后的操作范围</h3></div>
+<div class="issue-tools"><span>处理状态</span><span class="reviewflag">已挂起</span>
+<button class="primary" data-edit aria-expanded="false" aria-controls="edit-C02-04">编辑问题单</button></div>
+<div class="editor" id="edit-C02-04" hidden>
+<div class="edit-top"><label>处理状态 <select class="review" aria-label="C02-04 处理状态"><option>打开</option><option>已解决</option><option>关闭</option><option>重新打开</option><option selected>已挂起</option><option>设计如此</option><option>帮我复现</option></select></label>
+<span class="saved" role="status"></span></div>
+<div class="edit-grid"><label>开发备注<textarea class="devNote" rows="3" maxlength="4000" placeholder="原因、修改内容与修复版本"></textarea></label>
+<label>测试备注<textarea class="testNote" rows="3" maxlength="4000" placeholder="复测环境、现象与结论"></textarea></label></div></div>
+<div class="actual-box"><b>实际结果</b><p class="actual">缺有效录音样本。</p></div>
+<div class="copyline"><button data-copy>复制用例</button><button data-link>复制链接</button></div></article></section><section class="group" id="module-M03" data-mid="M03"><header><h2><small>M03</small>系统兼容性</h2><span class="mcount">4 条</span></header><article id="case-C03-01" class="pass" data-code="C03-01" data-status="通过" data-module="M03" data-sha="1a03b278b9e04ee9b04673f9ad638a9921b88cff890a9f2725dcf3ca6651f136">
+<div class="meta"><span class="stamp">通过</span><a class="code" href="#case-C03-01">C03-01</a><h3>系统及应用</h3></div>
+<div class="issue-tools"><span>处理状态</span><span class="reviewflag">关闭</span>
+<button class="primary" data-edit aria-expanded="false" aria-controls="edit-C03-01">编辑问题单</button></div>
+<div class="editor" id="edit-C03-01" hidden>
+<div class="edit-top"><label>处理状态 <select class="review" aria-label="C03-01 处理状态"><option>打开</option><option>已解决</option><option selected>关闭</option><option>重新打开</option><option>已挂起</option><option>设计如此</option><option>帮我复现</option></select></label>
+<span class="saved" role="status"></span></div>
+<div class="edit-grid"><label>开发备注<textarea class="devNote" rows="3" maxlength="4000" placeholder="原因、修改内容与修复版本"></textarea></label>
+<label>测试备注<textarea class="testNote" rows="3" maxlength="4000" placeholder="复测环境、现象与结论"></textarea></label></div></div>
+<div class="actual-box"><b>实际结果</b><p class="actual">版本基线与本次目标一致。</p></div>
+<div class="copyline"><button data-copy>复制用例</button><button data-link>复制链接</button></div></article>
+<article id="case-C03-02" class="pass" data-code="C03-02" data-status="通过" data-module="M03" data-sha="9a0843fc399f5ca8338e947c5bbfba188b0812aed8438c7988c839fb16f20006">
+<div class="meta"><span class="stamp">通过</span><a class="code" href="#case-C03-02">C03-02</a><h3>文件选择与导出</h3></div>
+<div class="issue-tools"><span>处理状态</span><span class="reviewflag">关闭</span>
+<button class="primary" data-edit aria-expanded="false" aria-controls="edit-C03-02">编辑问题单</button></div>
+<div class="editor" id="edit-C03-02" hidden>
+<div class="edit-top"><label>处理状态 <select class="review" aria-label="C03-02 处理状态"><option>打开</option><option>已解决</option><option selected>关闭</option><option>重新打开</option><option>已挂起</option><option>设计如此</option><option>帮我复现</option></select></label>
+<span class="saved" role="status"></span></div>
+<div class="edit-grid"><label>开发备注<textarea class="devNote" rows="3" maxlength="4000" placeholder="原因、修改内容与修复版本"></textarea></label>
+<label>测试备注<textarea class="testNote" rows="3" maxlength="4000" placeholder="复测环境、现象与结论"></textarea></label></div></div>
+<div class="actual-box"><b>实际结果</b><p class="actual">测试文件可导入和读回。</p></div>
+<div class="copyline"><button data-copy>复制用例</button><button data-link>复制链接</button></div></article>
+<article id="case-C03-03" class="pass" data-code="C03-03" data-status="通过" data-module="M03" data-sha="de8d95ce0f465d2bd569ec8803f2839d053b70ebc349a6decec7bff8b805c690">
+<div class="meta"><span class="stamp">通过</span><a class="code" href="#case-C03-03">C03-03</a><h3>权限引导</h3></div>
+<div class="issue-tools"><span>处理状态</span><span class="reviewflag">关闭</span>
+<button class="primary" data-edit aria-expanded="false" aria-controls="edit-C03-03">编辑问题单</button></div>
+<div class="editor" id="edit-C03-03" hidden>
+<div class="edit-top"><label>处理状态 <select class="review" aria-label="C03-03 处理状态"><option>打开</option><option>已解决</option><option selected>关闭</option><option>重新打开</option><option>已挂起</option><option>设计如此</option><option>帮我复现</option></select></label>
+<span class="saved" role="status"></span></div>
+<div class="edit-grid"><label>开发备注<textarea class="devNote" rows="3" maxlength="4000" placeholder="原因、修改内容与修复版本"></textarea></label>
+<label>测试备注<textarea class="testNote" rows="3" maxlength="4000" placeholder="复测环境、现象与结论"></textarea></label></div></div>
+<div class="actual-box"><b>实际结果</b><p class="actual">未授权时可返回文件页。</p></div>
+<div class="copyline"><button data-copy>复制用例</button><button data-link>复制链接</button></div></article>
+<article id="case-C03-04" class="pass" data-code="C03-04" data-status="通过" data-module="M03" data-sha="fd5f8500f7518efb11f3ddba377d372184a4b4446d10bfac47ec5e26aa94f4d5">
+<div class="meta"><span class="stamp">通过</span><a class="code" href="#case-C03-04">C03-04</a><h3>操作稳定性</h3></div>
+<div class="issue-tools"><span>处理状态</span><span class="reviewflag">关闭</span>
+<button class="primary" data-edit aria-expanded="false" aria-controls="edit-C03-04">编辑问题单</button></div>
+<div class="editor" id="edit-C03-04" hidden>
+<div class="edit-top"><label>处理状态 <select class="review" aria-label="C03-04 处理状态"><option>打开</option><option>已解决</option><option selected>关闭</option><option>重新打开</option><option>已挂起</option><option>设计如此</option><option>帮我复现</option></select></label>
+<span class="saved" role="status"></span></div>
+<div class="edit-grid"><label>开发备注<textarea class="devNote" rows="3" maxlength="4000" placeholder="原因、修改内容与修复版本"></textarea></label>
+<label>测试备注<textarea class="testNote" rows="3" maxlength="4000" placeholder="复测环境、现象与结论"></textarea></label></div></div>
+<div class="actual-box"><b>实际结果</b><p class="actual">抽查范围内没有发现应用崩溃或无响应事件。</p></div>
+<div class="copyline"><button data-copy>复制用例</button><button data-link>复制链接</button></div></article></section><section class="group" id="module-M04" data-mid="M04"><header><h2><small>M04</small>文档编辑</h2><span class="mcount">6 条</span></header><article id="case-C04-01" class="pass" data-code="C04-01" data-status="通过" data-module="M04" data-sha="3ed5b4342fb39d1406de33cebd3620ab7e6549d9671d56a02a5247fc122996ed">
+<div class="meta"><span class="stamp">通过</span><a class="code" href="#case-C04-01">C04-01</a><h3>多行文本</h3></div>
+<div class="issue-tools"><span>处理状态</span><span class="reviewflag">关闭</span>
+<button class="primary" data-edit aria-expanded="false" aria-controls="edit-C04-01">编辑问题单</button></div>
+<div class="editor" id="edit-C04-01" hidden>
+<div class="edit-top"><label>处理状态 <select class="review" aria-label="C04-01 处理状态"><option>打开</option><option>已解决</option><option selected>关闭</option><option>重新打开</option><option>已挂起</option><option>设计如此</option><option>帮我复现</option></select></label>
+<span class="saved" role="status"></span></div>
+<div class="edit-grid"><label>开发备注<textarea class="devNote" rows="3" maxlength="4000" placeholder="原因、修改内容与修复版本"></textarea></label>
+<label>测试备注<textarea class="testNote" rows="3" maxlength="4000" placeholder="复测环境、现象与结论"></textarea></label></div></div>
+<div class="actual-box"><b>实际结果</b><p class="actual">重开后保留主要段落。</p></div>
+<div class="copyline"><button data-copy>复制用例</button><button data-link>复制链接</button></div></article>
+<article id="case-C04-02" class="pass" data-code="C04-02" data-status="通过" data-module="M04" data-sha="c42b9f753e71afea9a34f427eaad1058e6eba2db8827a3fe520657f9d2c54169">
+<div class="meta"><span class="stamp">通过</span><a class="code" href="#case-C04-02">C04-02</a><h3>撤销和重做</h3></div>
+<div class="issue-tools"><span>处理状态</span><span class="reviewflag">关闭</span>
+<button class="primary" data-edit aria-expanded="false" aria-controls="edit-C04-02">编辑问题单</button></div>
+<div class="editor" id="edit-C04-02" hidden>
+<div class="edit-top"><label>处理状态 <select class="review" aria-label="C04-02 处理状态"><option>打开</option><option>已解决</option><option selected>关闭</option><option>重新打开</option><option>已挂起</option><option>设计如此</option><option>帮我复现</option></select></label>
+<span class="saved" role="status"></span></div>
+<div class="edit-grid"><label>开发备注<textarea class="devNote" rows="3" maxlength="4000" placeholder="原因、修改内容与修复版本"></textarea></label>
+<label>测试备注<textarea class="testNote" rows="3" maxlength="4000" placeholder="复测环境、现象与结论"></textarea></label></div></div>
+<div class="actual-box"><b>实际结果</b><p class="actual">可撤回并恢复追加文本。</p></div>
+<div class="copyline"><button data-copy>复制用例</button><button data-link>复制链接</button></div></article>
+<article id="case-C04-03" class="pass" data-code="C04-03" data-status="通过" data-module="M04" data-sha="b7fcd1f83355bede837ff01bde22e02e2bacc3ad0abd45d99a6dcb80e4ec6f4d">
+<div class="meta"><span class="stamp">通过</span><a class="code" href="#case-C04-03">C04-03</a><h3>输入方式</h3></div>
+<div class="issue-tools"><span>处理状态</span><span class="reviewflag">关闭</span>
+<button class="primary" data-edit aria-expanded="false" aria-controls="edit-C04-03">编辑问题单</button></div>
+<div class="editor" id="edit-C04-03" hidden>
+<div class="edit-top"><label>处理状态 <select class="review" aria-label="C04-03 处理状态"><option>打开</option><option>已解决</option><option selected>关闭</option><option>重新打开</option><option>已挂起</option><option>设计如此</option><option>帮我复现</option></select></label>
+<span class="saved" role="status"></span></div>
+<div class="edit-grid"><label>开发备注<textarea class="devNote" rows="3" maxlength="4000" placeholder="原因、修改内容与修复版本"></textarea></label>
+<label>测试备注<textarea class="testNote" rows="3" maxlength="4000" placeholder="复测环境、现象与结论"></textarea></label></div></div>
+<div class="actual-box"><b>实际结果</b><p class="actual">切换后正文仍在。</p></div>
+<div class="copyline"><button data-copy>复制用例</button><button data-link>复制链接</button></div></article>
+<article id="case-C04-04" class="pass" data-code="C04-04" data-status="通过" data-module="M04" data-sha="f9d422560158b322e8c47838ecfa38773ece3e902a9f05d76499ba8b6c00b448">
+<div class="meta"><span class="stamp">通过</span><a class="code" href="#case-C04-04">C04-04</a><h3>字号和下划线</h3></div>
+<div class="issue-tools"><span>处理状态</span><span class="reviewflag">关闭</span>
+<button class="primary" data-edit aria-expanded="false" aria-controls="edit-C04-04">编辑问题单</button></div>
+<div class="editor" id="edit-C04-04" hidden>
+<div class="edit-top"><label>处理状态 <select class="review" aria-label="C04-04 处理状态"><option>打开</option><option>已解决</option><option selected>关闭</option><option>重新打开</option><option>已挂起</option><option>设计如此</option><option>帮我复现</option></select></label>
+<span class="saved" role="status"></span></div>
+<div class="edit-grid"><label>开发备注<textarea class="devNote" rows="3" maxlength="4000" placeholder="原因、修改内容与修复版本"></textarea></label>
+<label>测试备注<textarea class="testNote" rows="3" maxlength="4000" placeholder="复测环境、现象与结论"></textarea></label></div></div>
+<div class="actual-box"><b>实际结果</b><p class="actual">设置及效果可见。</p></div>
+<div class="copyline"><button data-copy>复制用例</button><button data-link>复制链接</button></div></article>
+<article id="case-C04-05" class="fail" data-code="C04-05" data-status="失败" data-module="M04" data-sha="7db0884e9faf001cf72b3d99cdfd6d99fd85c92ba36750a300309692f1b3c7c5">
+<div class="meta"><span class="stamp">失败</span><a class="code" href="#case-C04-05">C04-05</a><h3>编号列表</h3></div>
+<div class="issue-tools"><span>处理状态</span><span class="reviewflag">打开</span>
+<button class="primary" data-edit aria-expanded="false" aria-controls="edit-C04-05">编辑问题单</button></div>
+<div class="editor" id="edit-C04-05" hidden>
+<div class="edit-top"><label>处理状态 <select class="review" aria-label="C04-05 处理状态"><option selected>打开</option><option>已解决</option><option>关闭</option><option>重新打开</option><option>已挂起</option><option>设计如此</option><option>帮我复现</option></select></label>
+<span class="saved" role="status"></span></div>
+<div class="edit-grid"><label>开发备注<textarea class="devNote" rows="3" maxlength="4000" placeholder="原因、修改内容与修复版本"></textarea></label>
+<label>测试备注<textarea class="testNote" rows="3" maxlength="4000" placeholder="复测环境、现象与结论"></textarea></label></div></div>
+<div class="actual-box"><b>实际结果</b><p class="actual">保存前两项各占一行，重开后变为四行。再次打开仍有多余换行。</p></div>
+<details class="inspect"><summary>查看测试详情</summary><div class="compare"><div><h4>复现步骤</h4><p class="steps">创建两条短编号项，保存并重新打开两次。</p></div><div><h4>预期结果</h4><p class="expect">保留两项的文字、换行及编号。</p></div></div></details><div class="copyline"><button data-copy>复制用例</button><button data-link>复制链接</button></div></article>
+<article id="case-C04-06" class="block" data-code="C04-06" data-status="受阻" data-module="M04" data-sha="865c3e6be1b77131360cebeef683fa72ec2246816068b8a8754577904fb2bc67">
+<div class="meta"><span class="stamp">受阻</span><a class="code" href="#case-C04-06">C04-06</a><h3>跨端回写</h3></div>
+<div class="issue-tools"><span>处理状态</span><span class="reviewflag">已挂起</span>
+<button class="primary" data-edit aria-expanded="false" aria-controls="edit-C04-06">编辑问题单</button></div>
+<div class="editor" id="edit-C04-06" hidden>
+<div class="edit-top"><label>处理状态 <select class="review" aria-label="C04-06 处理状态"><option>打开</option><option>已解决</option><option>关闭</option><option>重新打开</option><option selected>已挂起</option><option>设计如此</option><option>帮我复现</option></select></label>
+<span class="saved" role="status"></span></div>
+<div class="edit-grid"><label>开发备注<textarea class="devNote" rows="3" maxlength="4000" placeholder="原因、修改内容与修复版本"></textarea></label>
+<label>测试备注<textarea class="testNote" rows="3" maxlength="4000" placeholder="复测环境、现象与结论"></textarea></label></div></div>
+<div class="actual-box"><b>实际结果</b><p class="actual">未取得第二端对照结果。</p></div>
+<div class="copyline"><button data-copy>复制用例</button><button data-link>复制链接</button></div></article></section><section class="group" id="module-M05" data-mid="M05"><header><h2><small>M05</small>智能助手</h2><span class="mcount">12 条</span></header><article id="case-C05-01" class="fail" data-code="C05-01" data-status="失败" data-module="M05" data-sha="0781808dd91e816e783e30b89882fac1db42605379c7bebdaa3bce400672c86d">
+<div class="meta"><span class="stamp">失败</span><a class="code" href="#case-C05-01">C05-01</a><h3>当前文档问答</h3></div>
+<div class="issue-tools"><span>处理状态</span><span class="reviewflag">打开</span>
+<button class="primary" data-edit aria-expanded="false" aria-controls="edit-C05-01">编辑问题单</button></div>
+<div class="editor" id="edit-C05-01" hidden>
+<div class="edit-top"><label>处理状态 <select class="review" aria-label="C05-01 处理状态"><option selected>打开</option><option>已解决</option><option>关闭</option><option>重新打开</option><option>已挂起</option><option>设计如此</option><option>帮我复现</option></select></label>
+<span class="saved" role="status"></span></div>
+<div class="edit-grid"><label>开发备注<textarea class="devNote" rows="3" maxlength="4000" placeholder="原因、修改内容与修复版本"></textarea></label>
+<label>测试备注<textarea class="testNote" rows="3" maxlength="4000" placeholder="复测环境、现象与结论"></textarea></label></div></div>
+<div class="actual-box"><b>实际结果</b><p class="actual">首次和重试均无正文。另开会话指定同篇材料能正常回答。</p></div>
+<details class="inspect"><summary>查看测试详情</summary><div class="compare"><div><h4>复现步骤</h4><p class="steps">从文档内提问，刷新重发。再在新会话选择相同文档复问。</p></div><div><h4>预期结果</h4><p class="expect">能读取所选文档，重试不应重复空答。</p></div></div></details><div class="copyline"><button data-copy>复制用例</button><button data-link>复制链接</button></div></article>
+<article id="case-C05-02" class="part" data-code="C05-02" data-status="部分" data-module="M05" data-sha="10e393265a78d56ab31391a655fedd4d4bc2e906861e60813d9635b939961867">
+<div class="meta"><span class="stamp">部分验证</span><a class="code" href="#case-C05-02">C05-02</a><h3>会话中更换资料</h3></div>
+<div class="issue-tools"><span>处理状态</span><span class="reviewflag">打开</span>
+<button class="primary" data-edit aria-expanded="false" aria-controls="edit-C05-02">编辑问题单</button></div>
+<div class="editor" id="edit-C05-02" hidden>
+<div class="edit-top"><label>处理状态 <select class="review" aria-label="C05-02 处理状态"><option selected>打开</option><option>已解决</option><option>关闭</option><option>重新打开</option><option>已挂起</option><option>设计如此</option><option>帮我复现</option></select></label>
+<span class="saved" role="status"></span></div>
+<div class="edit-grid"><label>开发备注<textarea class="devNote" rows="3" maxlength="4000" placeholder="原因、修改内容与修复版本"></textarea></label>
+<label>测试备注<textarea class="testNote" rows="3" maxlength="4000" placeholder="复测环境、现象与结论"></textarea></label></div></div>
+<div class="actual-box"><b>实际结果</b><p class="actual">原会话重试未恢复，新会话得到正确回答。同步时机影响待确认。</p></div>
+<div class="copyline"><button data-copy>复制用例</button><button data-link>复制链接</button></div></article>
+<article id="case-C05-03" class="pass" data-code="C05-03" data-status="通过" data-module="M05" data-sha="ebbd0d628009a769d490f0bd67a8450ea5de025febb5568386dcbb06a4a0fcd8">
+<div class="meta"><span class="stamp">通过</span><a class="code" href="#case-C05-03">C05-03</a><h3>模式切换</h3></div>
+<div class="issue-tools"><span>处理状态</span><span class="reviewflag">关闭</span>
+<button class="primary" data-edit aria-expanded="false" aria-controls="edit-C05-03">编辑问题单</button></div>
+<div class="editor" id="edit-C05-03" hidden>
+<div class="edit-top"><label>处理状态 <select class="review" aria-label="C05-03 处理状态"><option>打开</option><option>已解决</option><option selected>关闭</option><option>重新打开</option><option>已挂起</option><option>设计如此</option><option>帮我复现</option></select></label>
+<span class="saved" role="status"></span></div>
+<div class="edit-grid"><label>开发备注<textarea class="devNote" rows="3" maxlength="4000" placeholder="原因、修改内容与修复版本"></textarea></label>
+<label>测试备注<textarea class="testNote" rows="3" maxlength="4000" placeholder="复测环境、现象与结论"></textarea></label></div></div>
+<div class="actual-box"><b>实际结果</b><p class="actual">两个界面及选项可用。</p></div>
+<div class="copyline"><button data-copy>复制用例</button><button data-link>复制链接</button></div></article>
+<article id="case-C05-04" class="pass" data-code="C05-04" data-status="通过" data-module="M05" data-sha="c6c710f9aaa8b0d674e5f20ffe288ab28ef624e2b5543747897e876d25238d38">
+<div class="meta"><span class="stamp">通过</span><a class="code" href="#case-C05-04">C05-04</a><h3>预设翻译</h3></div>
+<div class="issue-tools"><span>处理状态</span><span class="reviewflag">关闭</span>
+<button class="primary" data-edit aria-expanded="false" aria-controls="edit-C05-04">编辑问题单</button></div>
+<div class="editor" id="edit-C05-04" hidden>
+<div class="edit-top"><label>处理状态 <select class="review" aria-label="C05-04 处理状态"><option>打开</option><option>已解决</option><option selected>关闭</option><option>重新打开</option><option>已挂起</option><option>设计如此</option><option>帮我复现</option></select></label>
+<span class="saved" role="status"></span></div>
+<div class="edit-grid"><label>开发备注<textarea class="devNote" rows="3" maxlength="4000" placeholder="原因、修改内容与修复版本"></textarea></label>
+<label>测试备注<textarea class="testNote" rows="3" maxlength="4000" placeholder="复测环境、现象与结论"></textarea></label></div></div>
+<div class="actual-box"><b>实际结果</b><p class="actual">词义与例句正确。</p></div>
+<div class="copyline"><button data-copy>复制用例</button><button data-link>复制链接</button></div></article>
+<article id="case-C05-05" class="pass" data-code="C05-05" data-status="通过" data-module="M05" data-sha="93e7aba579cea53ffbbead7fa8255c6f69eb543cf22781905da456325def4279">
+<div class="meta"><span class="stamp">通过</span><a class="code" href="#case-C05-05">C05-05</a><h3>连续追问</h3></div>
+<div class="issue-tools"><span>处理状态</span><span class="reviewflag">关闭</span>
+<button class="primary" data-edit aria-expanded="false" aria-controls="edit-C05-05">编辑问题单</button></div>
+<div class="editor" id="edit-C05-05" hidden>
+<div class="edit-top"><label>处理状态 <select class="review" aria-label="C05-05 处理状态"><option>打开</option><option>已解决</option><option selected>关闭</option><option>重新打开</option><option>已挂起</option><option>设计如此</option><option>帮我复现</option></select></label>
+<span class="saved" role="status"></span></div>
+<div class="edit-grid"><label>开发备注<textarea class="devNote" rows="3" maxlength="4000" placeholder="原因、修改内容与修复版本"></textarea></label>
+<label>测试备注<textarea class="testNote" rows="3" maxlength="4000" placeholder="复测环境、现象与结论"></textarea></label></div></div>
+<div class="actual-box"><b>实际结果</b><p class="actual">能承接上一轮例句。</p></div>
+<div class="copyline"><button data-copy>复制用例</button><button data-link>复制链接</button></div></article>
+<article id="case-C05-06" class="pass" data-code="C05-06" data-status="通过" data-module="M05" data-sha="e9ef3b291e60498c46ade88501318ab41ad1a901e3067d2d355cd1e2be3a6b3f">
+<div class="meta"><span class="stamp">通过</span><a class="code" href="#case-C05-06">C05-06</a><h3>后台任务</h3></div>
+<div class="issue-tools"><span>处理状态</span><span class="reviewflag">关闭</span>
+<button class="primary" data-edit aria-expanded="false" aria-controls="edit-C05-06">编辑问题单</button></div>
+<div class="editor" id="edit-C05-06" hidden>
+<div class="edit-top"><label>处理状态 <select class="review" aria-label="C05-06 处理状态"><option>打开</option><option>已解决</option><option selected>关闭</option><option>重新打开</option><option>已挂起</option><option>设计如此</option><option>帮我复现</option></select></label>
+<span class="saved" role="status"></span></div>
+<div class="edit-grid"><label>开发备注<textarea class="devNote" rows="3" maxlength="4000" placeholder="原因、修改内容与修复版本"></textarea></label>
+<label>测试备注<textarea class="testNote" rows="3" maxlength="4000" placeholder="复测环境、现象与结论"></textarea></label></div></div>
+<div class="actual-box"><b>实际结果</b><p class="actual">离开再进入可以取回产物。</p></div>
+<div class="copyline"><button data-copy>复制用例</button><button data-link>复制链接</button></div></article>
+<article id="case-C05-07" class="pass" data-code="C05-07" data-status="通过" data-module="M05" data-sha="c3ef057e4dea2962551b5899737d3164af1cf8cbcee8884509e7948962299c8e">
+<div class="meta"><span class="stamp">通过</span><a class="code" href="#case-C05-07">C05-07</a><h3>筛选产物</h3></div>
+<div class="issue-tools"><span>处理状态</span><span class="reviewflag">关闭</span>
+<button class="primary" data-edit aria-expanded="false" aria-controls="edit-C05-07">编辑问题单</button></div>
+<div class="editor" id="edit-C05-07" hidden>
+<div class="edit-top"><label>处理状态 <select class="review" aria-label="C05-07 处理状态"><option>打开</option><option>已解决</option><option selected>关闭</option><option>重新打开</option><option>已挂起</option><option>设计如此</option><option>帮我复现</option></select></label>
+<span class="saved" role="status"></span></div>
+<div class="edit-grid"><label>开发备注<textarea class="devNote" rows="3" maxlength="4000" placeholder="原因、修改内容与修复版本"></textarea></label>
+<label>测试备注<textarea class="testNote" rows="3" maxlength="4000" placeholder="复测环境、现象与结论"></textarea></label></div></div>
+<div class="actual-box"><b>实际结果</b><p class="actual">空结果及恢复全部均符合预期。</p></div>
+<div class="copyline"><button data-copy>复制用例</button><button data-link>复制链接</button></div></article>
+<article id="case-C05-08" class="pass" data-code="C05-08" data-status="通过" data-module="M05" data-sha="681ac7a5a9e6677321d16692e3305d379d4de36a482515f25d704c7f8a8c808e">
+<div class="meta"><span class="stamp">通过</span><a class="code" href="#case-C05-08">C05-08</a><h3>导出产物</h3></div>
+<div class="issue-tools"><span>处理状态</span><span class="reviewflag">关闭</span>
+<button class="primary" data-edit aria-expanded="false" aria-controls="edit-C05-08">编辑问题单</button></div>
+<div class="editor" id="edit-C05-08" hidden>
+<div class="edit-top"><label>处理状态 <select class="review" aria-label="C05-08 处理状态"><option>打开</option><option>已解决</option><option selected>关闭</option><option>重新打开</option><option>已挂起</option><option>设计如此</option><option>帮我复现</option></select></label>
+<span class="saved" role="status"></span></div>
+<div class="edit-grid"><label>开发备注<textarea class="devNote" rows="3" maxlength="4000" placeholder="原因、修改内容与修复版本"></textarea></label>
+<label>测试备注<textarea class="testNote" rows="3" maxlength="4000" placeholder="复测环境、现象与结论"></textarea></label></div></div>
+<div class="actual-box"><b>实际结果</b><p class="actual">读回文件的内容与输入一致。</p></div>
+<div class="copyline"><button data-copy>复制用例</button><button data-link>复制链接</button></div></article>
+<article id="case-C05-09" class="pass" data-code="C05-09" data-status="通过" data-module="M05" data-sha="e25e21b6290fe991b00c14b03ea5b533b78054619b88c8a5f22772eb05fdbf01">
+<div class="meta"><span class="stamp">通过</span><a class="code" href="#case-C05-09">C05-09</a><h3>本地副本</h3></div>
+<div class="issue-tools"><span>处理状态</span><span class="reviewflag">关闭</span>
+<button class="primary" data-edit aria-expanded="false" aria-controls="edit-C05-09">编辑问题单</button></div>
+<div class="editor" id="edit-C05-09" hidden>
+<div class="edit-top"><label>处理状态 <select class="review" aria-label="C05-09 处理状态"><option>打开</option><option>已解决</option><option selected>关闭</option><option>重新打开</option><option>已挂起</option><option>设计如此</option><option>帮我复现</option></select></label>
+<span class="saved" role="status"></span></div>
+<div class="edit-grid"><label>开发备注<textarea class="devNote" rows="3" maxlength="4000" placeholder="原因、修改内容与修复版本"></textarea></label>
+<label>测试备注<textarea class="testNote" rows="3" maxlength="4000" placeholder="复测环境、现象与结论"></textarea></label></div></div>
+<div class="actual-box"><b>实际结果</b><p class="actual">取消保留，确认删除后可再次下载。</p></div>
+<div class="copyline"><button data-copy>复制用例</button><button data-link>复制链接</button></div></article>
+<article id="case-C05-10" class="obs" data-code="C05-10" data-status="观察" data-module="M05" data-sha="f663f9022f554dd03480e67d261bc0d49b8d244771c0ef150ea9ac59cc15d484">
+<div class="meta"><span class="stamp">仅观察</span><a class="code" href="#case-C05-10">C05-10</a><h3>文件预览</h3></div>
+<div class="issue-tools"><span>处理状态</span><span class="reviewflag">已挂起</span>
+<button class="primary" data-edit aria-expanded="false" aria-controls="edit-C05-10">编辑问题单</button></div>
+<div class="editor" id="edit-C05-10" hidden>
+<div class="edit-top"><label>处理状态 <select class="review" aria-label="C05-10 处理状态"><option>打开</option><option>已解决</option><option>关闭</option><option>重新打开</option><option selected>已挂起</option><option>设计如此</option><option>帮我复现</option></select></label>
+<span class="saved" role="status"></span></div>
+<div class="edit-grid"><label>开发备注<textarea class="devNote" rows="3" maxlength="4000" placeholder="原因、修改内容与修复版本"></textarea></label>
+<label>测试备注<textarea class="testNote" rows="3" maxlength="4000" placeholder="复测环境、现象与结论"></textarea></label></div></div>
+<div class="actual-box"><b>实际结果</b><p class="actual">缺少关联应用，可另存后读取。</p></div>
+<div class="copyline"><button data-copy>复制用例</button><button data-link>复制链接</button></div></article>
+<article id="case-C05-11" class="part" data-code="C05-11" data-status="部分" data-module="M05" data-sha="2d822cd31fe68ea90bad445b91c99907c6b52a96a05178b83ca797710aeeae56">
+<div class="meta"><span class="stamp">部分验证</span><a class="code" href="#case-C05-11">C05-11</a><h3>服务选择</h3></div>
+<div class="issue-tools"><span>处理状态</span><span class="reviewflag">打开</span>
+<button class="primary" data-edit aria-expanded="false" aria-controls="edit-C05-11">编辑问题单</button></div>
+<div class="editor" id="edit-C05-11" hidden>
+<div class="edit-top"><label>处理状态 <select class="review" aria-label="C05-11 处理状态"><option selected>打开</option><option>已解决</option><option>关闭</option><option>重新打开</option><option>已挂起</option><option>设计如此</option><option>帮我复现</option></select></label>
+<span class="saved" role="status"></span></div>
+<div class="edit-grid"><label>开发备注<textarea class="devNote" rows="3" maxlength="4000" placeholder="原因、修改内容与修复版本"></textarea></label>
+<label>测试备注<textarea class="testNote" rows="3" maxlength="4000" placeholder="复测环境、现象与结论"></textarea></label></div></div>
+<div class="actual-box"><b>实际结果</b><p class="actual">当前已连接的服务完成任务，其他服务仅检查选项。</p></div>
+<div class="copyline"><button data-copy>复制用例</button><button data-link>复制链接</button></div></article>
+<article id="case-C05-12" class="skip" data-code="C05-12" data-status="未测" data-module="M05" data-sha="685392a51ebc0d37c351f44db1e8d95105677d48a123f98da755564efc81b585">
+<div class="meta"><span class="stamp">未测</span><a class="code" href="#case-C05-12">C05-12</a><h3>异常任务</h3></div>
+<div class="issue-tools"><span>处理状态</span><span class="reviewflag">已挂起</span>
+<button class="primary" data-edit aria-expanded="false" aria-controls="edit-C05-12">编辑问题单</button></div>
+<div class="editor" id="edit-C05-12" hidden>
+<div class="edit-top"><label>处理状态 <select class="review" aria-label="C05-12 处理状态"><option>打开</option><option>已解决</option><option>关闭</option><option>重新打开</option><option selected>已挂起</option><option>设计如此</option><option>帮我复现</option></select></label>
+<span class="saved" role="status"></span></div>
+<div class="edit-grid"><label>开发备注<textarea class="devNote" rows="3" maxlength="4000" placeholder="原因、修改内容与修复版本"></textarea></label>
+<label>测试备注<textarea class="testNote" rows="3" maxlength="4000" placeholder="复测环境、现象与结论"></textarea></label></div></div>
+<div class="actual-box"><b>实际结果</b><p class="actual">未验证全部异常及远端文件操作。</p></div>
+<div class="copyline"><button data-copy>复制用例</button><button data-link>复制链接</button></div></article></section><section class="group" id="module-M06" data-mid="M06"><header><h2><small>M06</small>离线操作</h2><span class="mcount">8 条</span></header><article id="case-C06-01" class="pass" data-code="C06-01" data-status="通过" data-module="M06" data-sha="522df5aa57f04d2fadbe891b3f1f04a49a1a804c0a7d0b0018b35f51dec5bd62">
+<div class="meta"><span class="stamp">通过</span><a class="code" href="#case-C06-01">C06-01</a><h3>开启与取消</h3></div>
+<div class="issue-tools"><span>处理状态</span><span class="reviewflag">关闭</span>
+<button class="primary" data-edit aria-expanded="false" aria-controls="edit-C06-01">编辑问题单</button></div>
+<div class="editor" id="edit-C06-01" hidden>
+<div class="edit-top"><label>处理状态 <select class="review" aria-label="C06-01 处理状态"><option>打开</option><option>已解决</option><option selected>关闭</option><option>重新打开</option><option>已挂起</option><option>设计如此</option><option>帮我复现</option></select></label>
+<span class="saved" role="status"></span></div>
+<div class="edit-grid"><label>开发备注<textarea class="devNote" rows="3" maxlength="4000" placeholder="原因、修改内容与修复版本"></textarea></label>
+<label>测试备注<textarea class="testNote" rows="3" maxlength="4000" placeholder="复测环境、现象与结论"></textarea></label></div></div>
+<div class="actual-box"><b>实际结果</b><p class="actual">取消保持原状态，确认后切换生效。</p></div>
+<div class="copyline"><button data-copy>复制用例</button><button data-link>复制链接</button></div></article>
+<article id="case-C06-02" class="pass" data-code="C06-02" data-status="通过" data-module="M06" data-sha="95456ca88706835ed8709dd58638a2c49ee02430c16f799f80cf230e6beaad6d">
+<div class="meta"><span class="stamp">通过</span><a class="code" href="#case-C06-02">C06-02</a><h3>网络控制</h3></div>
+<div class="issue-tools"><span>处理状态</span><span class="reviewflag">关闭</span>
+<button class="primary" data-edit aria-expanded="false" aria-controls="edit-C06-02">编辑问题单</button></div>
+<div class="editor" id="edit-C06-02" hidden>
+<div class="edit-top"><label>处理状态 <select class="review" aria-label="C06-02 处理状态"><option>打开</option><option>已解决</option><option selected>关闭</option><option>重新打开</option><option>已挂起</option><option>设计如此</option><option>帮我复现</option></select></label>
+<span class="saved" role="status"></span></div>
+<div class="edit-grid"><label>开发备注<textarea class="devNote" rows="3" maxlength="4000" placeholder="原因、修改内容与修复版本"></textarea></label>
+<label>测试备注<textarea class="testNote" rows="3" maxlength="4000" placeholder="复测环境、现象与结论"></textarea></label></div></div>
+<div class="actual-box"><b>实际结果</b><p class="actual">限制和单独开启无线的行为正确。</p></div>
+<div class="copyline"><button data-copy>复制用例</button><button data-link>复制链接</button></div></article>
+<article id="case-C06-03" class="pass" data-code="C06-03" data-status="通过" data-module="M06" data-sha="4d7a2f6e02b5dcad523429ba856f73f996c5e3026c60bae5792385cfc1ecfd5c">
+<div class="meta"><span class="stamp">通过</span><a class="code" href="#case-C06-03">C06-03</a><h3>独立笔记</h3></div>
+<div class="issue-tools"><span>处理状态</span><span class="reviewflag">关闭</span>
+<button class="primary" data-edit aria-expanded="false" aria-controls="edit-C06-03">编辑问题单</button></div>
+<div class="editor" id="edit-C06-03" hidden>
+<div class="edit-top"><label>处理状态 <select class="review" aria-label="C06-03 处理状态"><option>打开</option><option>已解决</option><option selected>关闭</option><option>重新打开</option><option>已挂起</option><option>设计如此</option><option>帮我复现</option></select></label>
+<span class="saved" role="status"></span></div>
+<div class="edit-grid"><label>开发备注<textarea class="devNote" rows="3" maxlength="4000" placeholder="原因、修改内容与修复版本"></textarea></label>
+<label>测试备注<textarea class="testNote" rows="3" maxlength="4000" placeholder="复测环境、现象与结论"></textarea></label></div></div>
+<div class="actual-box"><b>实际结果</b><p class="actual">新建后显示标记，普通列表未见新条目。</p></div>
+<div class="copyline"><button data-copy>复制用例</button><button data-link>复制链接</button></div></article>
+<article id="case-C06-04" class="pass" data-code="C06-04" data-status="通过" data-module="M06" data-sha="46d827ccfaa82490ed5f122156ab493192de70d4ee0479d6df8bdf36138183bf">
+<div class="meta"><span class="stamp">通过</span><a class="code" href="#case-C06-04">C06-04</a><h3>导出路径</h3></div>
+<div class="issue-tools"><span>处理状态</span><span class="reviewflag">关闭</span>
+<button class="primary" data-edit aria-expanded="false" aria-controls="edit-C06-04">编辑问题单</button></div>
+<div class="editor" id="edit-C06-04" hidden>
+<div class="edit-top"><label>处理状态 <select class="review" aria-label="C06-04 处理状态"><option>打开</option><option>已解决</option><option selected>关闭</option><option>重新打开</option><option>已挂起</option><option>设计如此</option><option>帮我复现</option></select></label>
+<span class="saved" role="status"></span></div>
+<div class="edit-grid"><label>开发备注<textarea class="devNote" rows="3" maxlength="4000" placeholder="原因、修改内容与修复版本"></textarea></label>
+<label>测试备注<textarea class="testNote" rows="3" maxlength="4000" placeholder="复测环境、现象与结论"></textarea></label></div></div>
+<div class="actual-box"><b>实际结果</b><p class="actual">仅提供本地保存。</p></div>
+<div class="copyline"><button data-copy>复制用例</button><button data-link>复制链接</button></div></article>
+<article id="case-C06-05" class="pass" data-code="C06-05" data-status="通过" data-module="M06" data-sha="4290b21326528eb04dd3c3001ac7cda2061edfe2a392b2f1b74f0d6836dc9e19">
+<div class="meta"><span class="stamp">通过</span><a class="code" href="#case-C06-05">C06-05</a><h3>退出恢复</h3></div>
+<div class="issue-tools"><span>处理状态</span><span class="reviewflag">关闭</span>
+<button class="primary" data-edit aria-expanded="false" aria-controls="edit-C06-05">编辑问题单</button></div>
+<div class="editor" id="edit-C06-05" hidden>
+<div class="edit-top"><label>处理状态 <select class="review" aria-label="C06-05 处理状态"><option>打开</option><option>已解决</option><option selected>关闭</option><option>重新打开</option><option>已挂起</option><option>设计如此</option><option>帮我复现</option></select></label>
+<span class="saved" role="status"></span></div>
+<div class="edit-grid"><label>开发备注<textarea class="devNote" rows="3" maxlength="4000" placeholder="原因、修改内容与修复版本"></textarea></label>
+<label>测试备注<textarea class="testNote" rows="3" maxlength="4000" placeholder="复测环境、现象与结论"></textarea></label></div></div>
+<div class="actual-box"><b>实际结果</b><p class="actual">网络回到操作前状态。</p></div>
+<div class="copyline"><button data-copy>复制用例</button><button data-link>复制链接</button></div></article>
+<article id="case-C06-06" class="pass" data-code="C06-06" data-status="通过" data-module="M06" data-sha="8cd4accf031554cf8f49f63901d1e356342055358755ac8132199425535c8550">
+<div class="meta"><span class="stamp">通过</span><a class="code" href="#case-C06-06">C06-06</a><h3>移动限制</h3></div>
+<div class="issue-tools"><span>处理状态</span><span class="reviewflag">关闭</span>
+<button class="primary" data-edit aria-expanded="false" aria-controls="edit-C06-06">编辑问题单</button></div>
+<div class="editor" id="edit-C06-06" hidden>
+<div class="edit-top"><label>处理状态 <select class="review" aria-label="C06-06 处理状态"><option>打开</option><option>已解决</option><option selected>关闭</option><option>重新打开</option><option>已挂起</option><option>设计如此</option><option>帮我复现</option></select></label>
+<span class="saved" role="status"></span></div>
+<div class="edit-grid"><label>开发备注<textarea class="devNote" rows="3" maxlength="4000" placeholder="原因、修改内容与修复版本"></textarea></label>
+<label>测试备注<textarea class="testNote" rows="3" maxlength="4000" placeholder="复测环境、现象与结论"></textarea></label></div></div>
+<div class="actual-box"><b>实际结果</b><p class="actual">普通条目不可直接移入。</p></div>
+<div class="copyline"><button data-copy>复制用例</button><button data-link>复制链接</button></div></article>
+<article id="case-C06-07" class="part" data-code="C06-07" data-status="部分" data-module="M06" data-sha="039576d131d0c433745bee31b675d0818a9134e5982760f1a9fd5945586f8563">
+<div class="meta"><span class="stamp">部分验证</span><a class="code" href="#case-C06-07">C06-07</a><h3>首次访问</h3></div>
+<div class="issue-tools"><span>处理状态</span><span class="reviewflag">打开</span>
+<button class="primary" data-edit aria-expanded="false" aria-controls="edit-C06-07">编辑问题单</button></div>
+<div class="editor" id="edit-C06-07" hidden>
+<div class="edit-top"><label>处理状态 <select class="review" aria-label="C06-07 处理状态"><option selected>打开</option><option>已解决</option><option>关闭</option><option>重新打开</option><option>已挂起</option><option>设计如此</option><option>帮我复现</option></select></label>
+<span class="saved" role="status"></span></div>
+<div class="edit-grid"><label>开发备注<textarea class="devNote" rows="3" maxlength="4000" placeholder="原因、修改内容与修复版本"></textarea></label>
+<label>测试备注<textarea class="testNote" rows="3" maxlength="4000" placeholder="复测环境、现象与结论"></textarea></label></div></div>
+<div class="actual-box"><b>实际结果</b><p class="actual">已检查访问引导，未进入验证内部管理。</p></div>
+<div class="copyline"><button data-copy>复制用例</button><button data-link>复制链接</button></div></article>
+<article id="case-C06-08" class="block" data-code="C06-08" data-status="受阻" data-module="M06" data-sha="d1638d522b5d35bd2f2dc5ecad1e39df7b7ea1ff04f9a1b55372224be3b71b3e">
+<div class="meta"><span class="stamp">受阻</span><a class="code" href="#case-C06-08">C06-08</a><h3>隔离验证</h3></div>
+<div class="issue-tools"><span>处理状态</span><span class="reviewflag">已挂起</span>
+<button class="primary" data-edit aria-expanded="false" aria-controls="edit-C06-08">编辑问题单</button></div>
+<div class="editor" id="edit-C06-08" hidden>
+<div class="edit-top"><label>处理状态 <select class="review" aria-label="C06-08 处理状态"><option>打开</option><option>已解决</option><option>关闭</option><option>重新打开</option><option selected>已挂起</option><option>设计如此</option><option>帮我复现</option></select></label>
+<span class="saved" role="status"></span></div>
+<div class="edit-grid"><label>开发备注<textarea class="devNote" rows="3" maxlength="4000" placeholder="原因、修改内容与修复版本"></textarea></label>
+<label>测试备注<textarea class="testNote" rows="3" maxlength="4000" placeholder="复测环境、现象与结论"></textarea></label></div></div>
+<div class="actual-box"><b>实际结果</b><p class="actual">缺少录音和第二端条件。</p></div>
+<div class="copyline"><button data-copy>复制用例</button><button data-link>复制链接</button></div></article></section><section class="group" id="module-M07" data-mid="M07"><header><h2><small>M07</small>语音处理</h2><span class="mcount">5 条</span></header><article id="case-C07-01" class="pass" data-code="C07-01" data-status="通过" data-module="M07" data-sha="39b7c08e86b0a79e384b05abc42c3d99e5b09ed34747333d08d6c0039913a656">
+<div class="meta"><span class="stamp">通过</span><a class="code" href="#case-C07-01">C07-01</a><h3>原文编辑</h3></div>
+<div class="issue-tools"><span>处理状态</span><span class="reviewflag">关闭</span>
+<button class="primary" data-edit aria-expanded="false" aria-controls="edit-C07-01">编辑问题单</button></div>
+<div class="editor" id="edit-C07-01" hidden>
+<div class="edit-top"><label>处理状态 <select class="review" aria-label="C07-01 处理状态"><option>打开</option><option>已解决</option><option selected>关闭</option><option>重新打开</option><option>已挂起</option><option>设计如此</option><option>帮我复现</option></select></label>
+<span class="saved" role="status"></span></div>
+<div class="edit-grid"><label>开发备注<textarea class="devNote" rows="3" maxlength="4000" placeholder="原因、修改内容与修复版本"></textarea></label>
+<label>测试备注<textarea class="testNote" rows="3" maxlength="4000" placeholder="复测环境、现象与结论"></textarea></label></div></div>
+<div class="actual-box"><b>实际结果</b><p class="actual">取消后正常返回阅读状态。</p></div>
+<div class="copyline"><button data-copy>复制用例</button><button data-link>复制链接</button></div></article>
+<article id="case-C07-02" class="obs" data-code="C07-02" data-status="观察" data-module="M07" data-sha="bf134f968599c18599634d74b5559c5e3662ba67d0b7a90ea93ea652ad4d7d88">
+<div class="meta"><span class="stamp">仅观察</span><a class="code" href="#case-C07-02">C07-02</a><h3>浮动工具条</h3></div>
+<div class="issue-tools"><span>处理状态</span><span class="reviewflag">已挂起</span>
+<button class="primary" data-edit aria-expanded="false" aria-controls="edit-C07-02">编辑问题单</button></div>
+<div class="editor" id="edit-C07-02" hidden>
+<div class="edit-top"><label>处理状态 <select class="review" aria-label="C07-02 处理状态"><option>打开</option><option>已解决</option><option>关闭</option><option>重新打开</option><option selected>已挂起</option><option>设计如此</option><option>帮我复现</option></select></label>
+<span class="saved" role="status"></span></div>
+<div class="edit-grid"><label>开发备注<textarea class="devNote" rows="3" maxlength="4000" placeholder="原因、修改内容与修复版本"></textarea></label>
+<label>测试备注<textarea class="testNote" rows="3" maxlength="4000" placeholder="复测环境、现象与结论"></textarea></label></div></div>
+<div class="actual-box"><b>实际结果</b><p class="actual">曾遮挡操作区域，移开后可继续，需原装环境复查。</p></div>
+<div class="copyline"><button data-copy>复制用例</button><button data-link>复制链接</button></div></article>
+<article id="case-C07-03" class="obs" data-code="C07-03" data-status="观察" data-module="M07" data-sha="2d7675b16a0f8af309f39e2a2df9e9575f9cb893435c16393d1fdd397179ac4e">
+<div class="meta"><span class="stamp">仅观察</span><a class="code" href="#case-C07-03">C07-03</a><h3>输入准备</h3></div>
+<div class="issue-tools"><span>处理状态</span><span class="reviewflag">已挂起</span>
+<button class="primary" data-edit aria-expanded="false" aria-controls="edit-C07-03">编辑问题单</button></div>
+<div class="editor" id="edit-C07-03" hidden>
+<div class="edit-top"><label>处理状态 <select class="review" aria-label="C07-03 处理状态"><option>打开</option><option>已解决</option><option>关闭</option><option>重新打开</option><option selected>已挂起</option><option>设计如此</option><option>帮我复现</option></select></label>
+<span class="saved" role="status"></span></div>
+<div class="edit-grid"><label>开发备注<textarea class="devNote" rows="3" maxlength="4000" placeholder="原因、修改内容与修复版本"></textarea></label>
+<label>测试备注<textarea class="testNote" rows="3" maxlength="4000" placeholder="复测环境、现象与结论"></textarea></label></div></div>
+<div class="actual-box"><b>实际结果</b><p class="actual">已有素材和文件入口不代表实时流程已触发。</p></div>
+<div class="copyline"><button data-copy>复制用例</button><button data-link>复制链接</button></div></article>
+<article id="case-C07-04" class="block" data-code="C07-04" data-status="受阻" data-module="M07" data-sha="a64d6166a5dc1e46b6c2f50e7177958afeb6ed2e70ae2bebc543c920336db9be">
+<div class="meta"><span class="stamp">受阻</span><a class="code" href="#case-C07-04">C07-04</a><h3>实时处理</h3></div>
+<div class="issue-tools"><span>处理状态</span><span class="reviewflag">已挂起</span>
+<button class="primary" data-edit aria-expanded="false" aria-controls="edit-C07-04">编辑问题单</button></div>
+<div class="editor" id="edit-C07-04" hidden>
+<div class="edit-top"><label>处理状态 <select class="review" aria-label="C07-04 处理状态"><option>打开</option><option>已解决</option><option>关闭</option><option>重新打开</option><option selected>已挂起</option><option>设计如此</option><option>帮我复现</option></select></label>
+<span class="saved" role="status"></span></div>
+<div class="edit-grid"><label>开发备注<textarea class="devNote" rows="3" maxlength="4000" placeholder="原因、修改内容与修复版本"></textarea></label>
+<label>测试备注<textarea class="testNote" rows="3" maxlength="4000" placeholder="复测环境、现象与结论"></textarea></label></div></div>
+<div class="actual-box"><b>实际结果</b><p class="actual">缺现场录音确认，未验证纠错及生成顺序。</p></div>
+<div class="copyline"><button data-copy>复制用例</button><button data-link>复制链接</button></div></article>
+<article id="case-C07-05" class="skip" data-code="C07-05" data-status="未测" data-module="M07" data-sha="98e0e797c385fb9ac39ade96bf42387d330ea0e9b8f6b9a6ee7b7a395e538217">
+<div class="meta"><span class="stamp">未测</span><a class="code" href="#case-C07-05">C07-05</a><h3>边界输入</h3></div>
+<div class="issue-tools"><span>处理状态</span><span class="reviewflag">已挂起</span>
+<button class="primary" data-edit aria-expanded="false" aria-controls="edit-C07-05">编辑问题单</button></div>
+<div class="editor" id="edit-C07-05" hidden>
+<div class="edit-top"><label>处理状态 <select class="review" aria-label="C07-05 处理状态"><option>打开</option><option>已解决</option><option>关闭</option><option>重新打开</option><option selected>已挂起</option><option>设计如此</option><option>帮我复现</option></select></label>
+<span class="saved" role="status"></span></div>
+<div class="edit-grid"><label>开发备注<textarea class="devNote" rows="3" maxlength="4000" placeholder="原因、修改内容与修复版本"></textarea></label>
+<label>测试备注<textarea class="testNote" rows="3" maxlength="4000" placeholder="复测环境、现象与结论"></textarea></label></div></div>
+<div class="actual-box"><b>实际结果</b><p class="actual">未覆盖长段、空内容与离线对照。</p></div>
+<div class="copyline"><button data-copy>复制用例</button><button data-link>复制链接</button></div></article></section><section class="group" id="module-M08" data-mid="M08"><header><h2><small>M08</small>总结模板</h2><span class="mcount">11 条</span></header><article id="case-C08-01" class="pass" data-code="C08-01" data-status="通过" data-module="M08" data-sha="307a8252dc647773a356654c7db7f4d11ea88e00af61a8265943371feae35df2">
+<div class="meta"><span class="stamp">通过</span><a class="code" href="#case-C08-01">C08-01</a><h3>管理入口</h3></div>
+<div class="issue-tools"><span>处理状态</span><span class="reviewflag">关闭</span>
+<button class="primary" data-edit aria-expanded="false" aria-controls="edit-C08-01">编辑问题单</button></div>
+<div class="editor" id="edit-C08-01" hidden>
+<div class="edit-top"><label>处理状态 <select class="review" aria-label="C08-01 处理状态"><option>打开</option><option>已解决</option><option selected>关闭</option><option>重新打开</option><option>已挂起</option><option>设计如此</option><option>帮我复现</option></select></label>
+<span class="saved" role="status"></span></div>
+<div class="edit-grid"><label>开发备注<textarea class="devNote" rows="3" maxlength="4000" placeholder="原因、修改内容与修复版本"></textarea></label>
+<label>测试备注<textarea class="testNote" rows="3" maxlength="4000" placeholder="复测环境、现象与结论"></textarea></label></div></div>
+<div class="actual-box"><b>实际结果</b><p class="actual">创建方式显示正确。</p></div>
+<div class="copyline"><button data-copy>复制用例</button><button data-link>复制链接</button></div></article>
+<article id="case-C08-02" class="pass" data-code="C08-02" data-status="通过" data-module="M08" data-sha="7b871e55873137e443c42ffa79606c8ed1e0dc75c890f5ede4b371a06245d998">
+<div class="meta"><span class="stamp">通过</span><a class="code" href="#case-C08-02">C08-02</a><h3>手动输入</h3></div>
+<div class="issue-tools"><span>处理状态</span><span class="reviewflag">关闭</span>
+<button class="primary" data-edit aria-expanded="false" aria-controls="edit-C08-02">编辑问题单</button></div>
+<div class="editor" id="edit-C08-02" hidden>
+<div class="edit-top"><label>处理状态 <select class="review" aria-label="C08-02 处理状态"><option>打开</option><option>已解决</option><option selected>关闭</option><option>重新打开</option><option>已挂起</option><option>设计如此</option><option>帮我复现</option></select></label>
+<span class="saved" role="status"></span></div>
+<div class="edit-grid"><label>开发备注<textarea class="devNote" rows="3" maxlength="4000" placeholder="原因、修改内容与修复版本"></textarea></label>
+<label>测试备注<textarea class="testNote" rows="3" maxlength="4000" placeholder="复测环境、现象与结论"></textarea></label></div></div>
+<div class="actual-box"><b>实际结果</b><p class="actual">名称和正文可输入，计数正确。</p></div>
+<div class="copyline"><button data-copy>复制用例</button><button data-link>复制链接</button></div></article>
+<article id="case-C08-03" class="pass" data-code="C08-03" data-status="通过" data-module="M08" data-sha="1a072f0c427c501529a7cf70f2808f2f33cc678cfe06e2e28759b7cad600a15f">
+<div class="meta"><span class="stamp">通过</span><a class="code" href="#case-C08-03">C08-03</a><h3>智能改写</h3></div>
+<div class="issue-tools"><span>处理状态</span><span class="reviewflag">关闭</span>
+<button class="primary" data-edit aria-expanded="false" aria-controls="edit-C08-03">编辑问题单</button></div>
+<div class="editor" id="edit-C08-03" hidden>
+<div class="edit-top"><label>处理状态 <select class="review" aria-label="C08-03 处理状态"><option>打开</option><option>已解决</option><option selected>关闭</option><option>重新打开</option><option>已挂起</option><option>设计如此</option><option>帮我复现</option></select></label>
+<span class="saved" role="status"></span></div>
+<div class="edit-grid"><label>开发备注<textarea class="devNote" rows="3" maxlength="4000" placeholder="原因、修改内容与修复版本"></textarea></label>
+<label>测试备注<textarea class="testNote" rows="3" maxlength="4000" placeholder="复测环境、现象与结论"></textarea></label></div></div>
+<div class="actual-box"><b>实际结果</b><p class="actual">保留所需结构和缺失值说明。</p></div>
+<div class="copyline"><button data-copy>复制用例</button><button data-link>复制链接</button></div></article>
+<article id="case-C08-04" class="pass" data-code="C08-04" data-status="通过" data-module="M08" data-sha="903f9965553d164bef02ca86a89ae0093011734740cb00879341fcc47efe71e4">
+<div class="meta"><span class="stamp">通过</span><a class="code" href="#case-C08-04">C08-04</a><h3>继续编辑</h3></div>
+<div class="issue-tools"><span>处理状态</span><span class="reviewflag">关闭</span>
+<button class="primary" data-edit aria-expanded="false" aria-controls="edit-C08-04">编辑问题单</button></div>
+<div class="editor" id="edit-C08-04" hidden>
+<div class="edit-top"><label>处理状态 <select class="review" aria-label="C08-04 处理状态"><option>打开</option><option>已解决</option><option selected>关闭</option><option>重新打开</option><option>已挂起</option><option>设计如此</option><option>帮我复现</option></select></label>
+<span class="saved" role="status"></span></div>
+<div class="edit-grid"><label>开发备注<textarea class="devNote" rows="3" maxlength="4000" placeholder="原因、修改内容与修复版本"></textarea></label>
+<label>测试备注<textarea class="testNote" rows="3" maxlength="4000" placeholder="复测环境、现象与结论"></textarea></label></div></div>
+<div class="actual-box"><b>实际结果</b><p class="actual">返回编辑页后文本保留。</p></div>
+<div class="copyline"><button data-copy>复制用例</button><button data-link>复制链接</button></div></article>
+<article id="case-C08-05" class="pass" data-code="C08-05" data-status="通过" data-module="M08" data-sha="877ee74b8dcd9328e8936bb55fb40805a79c8d6ba91741aab8f881a727e72d80">
+<div class="meta"><span class="stamp">通过</span><a class="code" href="#case-C08-05">C08-05</a><h3>保存退出</h3></div>
+<div class="issue-tools"><span>处理状态</span><span class="reviewflag">关闭</span>
+<button class="primary" data-edit aria-expanded="false" aria-controls="edit-C08-05">编辑问题单</button></div>
+<div class="editor" id="edit-C08-05" hidden>
+<div class="edit-top"><label>处理状态 <select class="review" aria-label="C08-05 处理状态"><option>打开</option><option>已解决</option><option selected>关闭</option><option>重新打开</option><option>已挂起</option><option>设计如此</option><option>帮我复现</option></select></label>
+<span class="saved" role="status"></span></div>
+<div class="edit-grid"><label>开发备注<textarea class="devNote" rows="3" maxlength="4000" placeholder="原因、修改内容与修复版本"></textarea></label>
+<label>测试备注<textarea class="testNote" rows="3" maxlength="4000" placeholder="复测环境、现象与结论"></textarea></label></div></div>
+<div class="actual-box"><b>实际结果</b><p class="actual">重开读到已保存正文。</p></div>
+<div class="copyline"><button data-copy>复制用例</button><button data-link>复制链接</button></div></article>
+<article id="case-C08-06" class="pass" data-code="C08-06" data-status="通过" data-module="M08" data-sha="cbbe5c90740d92ac40fc3a0e232955cc9048e3c7b6a80460cf238878e6b9afb0">
+<div class="meta"><span class="stamp">通过</span><a class="code" href="#case-C08-06">C08-06</a><h3>文档导入</h3></div>
+<div class="issue-tools"><span>处理状态</span><span class="reviewflag">关闭</span>
+<button class="primary" data-edit aria-expanded="false" aria-controls="edit-C08-06">编辑问题单</button></div>
+<div class="editor" id="edit-C08-06" hidden>
+<div class="edit-top"><label>处理状态 <select class="review" aria-label="C08-06 处理状态"><option>打开</option><option>已解决</option><option selected>关闭</option><option>重新打开</option><option>已挂起</option><option>设计如此</option><option>帮我复现</option></select></label>
+<span class="saved" role="status"></span></div>
+<div class="edit-grid"><label>开发备注<textarea class="devNote" rows="3" maxlength="4000" placeholder="原因、修改内容与修复版本"></textarea></label>
+<label>测试备注<textarea class="testNote" rows="3" maxlength="4000" placeholder="复测环境、现象与结论"></textarea></label></div></div>
+<div class="actual-box"><b>实际结果</b><p class="actual">合成样本在解析后成为独立条目。</p></div>
+<div class="copyline"><button data-copy>复制用例</button><button data-link>复制链接</button></div></article>
+<article id="case-C08-07" class="obs" data-code="C08-07" data-status="观察" data-module="M08" data-sha="ce831135eb042c50a8426fdd0046b83fbf157763c1bdd55027f947eb93bfd3d8">
+<div class="meta"><span class="stamp">仅观察</span><a class="code" href="#case-C08-07">C08-07</a><h3>来源差异</h3></div>
+<div class="issue-tools"><span>处理状态</span><span class="reviewflag">已挂起</span>
+<button class="primary" data-edit aria-expanded="false" aria-controls="edit-C08-07">编辑问题单</button></div>
+<div class="editor" id="edit-C08-07" hidden>
+<div class="edit-top"><label>处理状态 <select class="review" aria-label="C08-07 处理状态"><option>打开</option><option>已解决</option><option>关闭</option><option>重新打开</option><option selected>已挂起</option><option>设计如此</option><option>帮我复现</option></select></label>
+<span class="saved" role="status"></span></div>
+<div class="edit-grid"><label>开发备注<textarea class="devNote" rows="3" maxlength="4000" placeholder="原因、修改内容与修复版本"></textarea></label>
+<label>测试备注<textarea class="testNote" rows="3" maxlength="4000" placeholder="复测环境、现象与结论"></textarea></label></div></div>
+<div class="actual-box"><b>实际结果</b><p class="actual">导入项与手建项的编辑选项不同，待确认。</p></div>
+<div class="copyline"><button data-copy>复制用例</button><button data-link>复制链接</button></div></article>
+<article id="case-C08-08" class="pass" data-code="C08-08" data-status="通过" data-module="M08" data-sha="521e752461968782bbde8354517b1dd6083dcea67b51fe08cdaa4f90da5acad2">
+<div class="meta"><span class="stamp">通过</span><a class="code" href="#case-C08-08">C08-08</a><h3>放弃修改</h3></div>
+<div class="issue-tools"><span>处理状态</span><span class="reviewflag">关闭</span>
+<button class="primary" data-edit aria-expanded="false" aria-controls="edit-C08-08">编辑问题单</button></div>
+<div class="editor" id="edit-C08-08" hidden>
+<div class="edit-top"><label>处理状态 <select class="review" aria-label="C08-08 处理状态"><option>打开</option><option>已解决</option><option selected>关闭</option><option>重新打开</option><option>已挂起</option><option>设计如此</option><option>帮我复现</option></select></label>
+<span class="saved" role="status"></span></div>
+<div class="edit-grid"><label>开发备注<textarea class="devNote" rows="3" maxlength="4000" placeholder="原因、修改内容与修复版本"></textarea></label>
+<label>测试备注<textarea class="testNote" rows="3" maxlength="4000" placeholder="复测环境、现象与结论"></textarea></label></div></div>
+<div class="actual-box"><b>实际结果</b><p class="actual">保留原有名称。</p></div>
+<div class="copyline"><button data-copy>复制用例</button><button data-link>复制链接</button></div></article>
+<article id="case-C08-09" class="pass" data-code="C08-09" data-status="通过" data-module="M08" data-sha="590cf9f570bf7f3947abcfaa6e21d555a5e8b5d3803d2d6a49676db24e4c01e4">
+<div class="meta"><span class="stamp">通过</span><a class="code" href="#case-C08-09">C08-09</a><h3>修改保存</h3></div>
+<div class="issue-tools"><span>处理状态</span><span class="reviewflag">关闭</span>
+<button class="primary" data-edit aria-expanded="false" aria-controls="edit-C08-09">编辑问题单</button></div>
+<div class="editor" id="edit-C08-09" hidden>
+<div class="edit-top"><label>处理状态 <select class="review" aria-label="C08-09 处理状态"><option>打开</option><option>已解决</option><option selected>关闭</option><option>重新打开</option><option>已挂起</option><option>设计如此</option><option>帮我复现</option></select></label>
+<span class="saved" role="status"></span></div>
+<div class="edit-grid"><label>开发备注<textarea class="devNote" rows="3" maxlength="4000" placeholder="原因、修改内容与修复版本"></textarea></label>
+<label>测试备注<textarea class="testNote" rows="3" maxlength="4000" placeholder="复测环境、现象与结论"></textarea></label></div></div>
+<div class="actual-box"><b>实际结果</b><p class="actual">正常内容通过审核并在列表更新。</p></div>
+<div class="copyline"><button data-copy>复制用例</button><button data-link>复制链接</button></div></article>
+<article id="case-C08-10" class="pass" data-code="C08-10" data-status="通过" data-module="M08" data-sha="831e829b782393dea967367e269baed37475ae257f521e63b5a394be272bcb14">
+<div class="meta"><span class="stamp">通过</span><a class="code" href="#case-C08-10">C08-10</a><h3>删除确认</h3></div>
+<div class="issue-tools"><span>处理状态</span><span class="reviewflag">关闭</span>
+<button class="primary" data-edit aria-expanded="false" aria-controls="edit-C08-10">编辑问题单</button></div>
+<div class="editor" id="edit-C08-10" hidden>
+<div class="edit-top"><label>处理状态 <select class="review" aria-label="C08-10 处理状态"><option>打开</option><option>已解决</option><option selected>关闭</option><option>重新打开</option><option>已挂起</option><option>设计如此</option><option>帮我复现</option></select></label>
+<span class="saved" role="status"></span></div>
+<div class="edit-grid"><label>开发备注<textarea class="devNote" rows="3" maxlength="4000" placeholder="原因、修改内容与修复版本"></textarea></label>
+<label>测试备注<textarea class="testNote" rows="3" maxlength="4000" placeholder="复测环境、现象与结论"></textarea></label></div></div>
+<div class="actual-box"><b>实际结果</b><p class="actual">取消保留，确认仅删除目标测试条目。</p></div>
+<div class="copyline"><button data-copy>复制用例</button><button data-link>复制链接</button></div></article>
+<article id="case-C08-11" class="skip" data-code="C08-11" data-status="未测" data-module="M08" data-sha="dfcccd2016e0ecb898beac2a15490f2d2edab32b45fb5217c37fb08a0a030038">
+<div class="meta"><span class="stamp">未测</span><a class="code" href="#case-C08-11">C08-11</a><h3>模板应用</h3></div>
+<div class="issue-tools"><span>处理状态</span><span class="reviewflag">已挂起</span>
+<button class="primary" data-edit aria-expanded="false" aria-controls="edit-C08-11">编辑问题单</button></div>
+<div class="editor" id="edit-C08-11" hidden>
+<div class="edit-top"><label>处理状态 <select class="review" aria-label="C08-11 处理状态"><option>打开</option><option>已解决</option><option>关闭</option><option>重新打开</option><option selected>已挂起</option><option>设计如此</option><option>帮我复现</option></select></label>
+<span class="saved" role="status"></span></div>
+<div class="edit-grid"><label>开发备注<textarea class="devNote" rows="3" maxlength="4000" placeholder="原因、修改内容与修复版本"></textarea></label>
+<label>测试备注<textarea class="testNote" rows="3" maxlength="4000" placeholder="复测环境、现象与结论"></textarea></label></div></div>
+<div class="actual-box"><b>实际结果</b><p class="actual">未在独立录音上生成并检查历史结果。</p></div>
+<div class="copyline"><button data-copy>复制用例</button><button data-link>复制链接</button></div></article></section><section class="group" id="module-M09" data-mid="M09"><header><h2><small>M09</small>语言与时间</h2><span class="mcount">5 条</span></header><article id="case-C09-01" class="pass" data-code="C09-01" data-status="通过" data-module="M09" data-sha="221b1e2b9d84676ebd0b46df62929dcd12b417104290ec68dd96308e15cf2d7c">
+<div class="meta"><span class="stamp">通过</span><a class="code" href="#case-C09-01">C09-01</a><h3>系统语言</h3></div>
+<div class="issue-tools"><span>处理状态</span><span class="reviewflag">关闭</span>
+<button class="primary" data-edit aria-expanded="false" aria-controls="edit-C09-01">编辑问题单</button></div>
+<div class="editor" id="edit-C09-01" hidden>
+<div class="edit-top"><label>处理状态 <select class="review" aria-label="C09-01 处理状态"><option>打开</option><option>已解决</option><option selected>关闭</option><option>重新打开</option><option>已挂起</option><option>设计如此</option><option>帮我复现</option></select></label>
+<span class="saved" role="status"></span></div>
+<div class="edit-grid"><label>开发备注<textarea class="devNote" rows="3" maxlength="4000" placeholder="原因、修改内容与修复版本"></textarea></label>
+<label>测试备注<textarea class="testNote" rows="3" maxlength="4000" placeholder="复测环境、现象与结论"></textarea></label></div></div>
+<div class="actual-box"><b>实际结果</b><p class="actual">两种外语下主界面及系统面板均切换。</p></div>
+<div class="copyline"><button data-copy>复制用例</button><button data-link>复制链接</button></div></article>
+<article id="case-C09-02" class="fail" data-code="C09-02" data-status="失败" data-module="M09" data-sha="6caba6c38290d9c639a3021633145eaee4f8547bff3beec79f07dc2989f86edd">
+<div class="meta"><span class="stamp">失败</span><a class="code" href="#case-C09-02">C09-02</a><h3>界面语言</h3></div>
+<div class="issue-tools"><span>处理状态</span><span class="reviewflag">打开</span>
+<button class="primary" data-edit aria-expanded="false" aria-controls="edit-C09-02">编辑问题单</button></div>
+<div class="editor" id="edit-C09-02" hidden>
+<div class="edit-top"><label>处理状态 <select class="review" aria-label="C09-02 处理状态"><option selected>打开</option><option>已解决</option><option>关闭</option><option>重新打开</option><option>已挂起</option><option>设计如此</option><option>帮我复现</option></select></label>
+<span class="saved" role="status"></span></div>
+<div class="edit-grid"><label>开发备注<textarea class="devNote" rows="3" maxlength="4000" placeholder="原因、修改内容与修复版本"></textarea></label>
+<label>测试备注<textarea class="testNote" rows="3" maxlength="4000" placeholder="复测环境、现象与结论"></textarea></label></div></div>
+<div class="actual-box"><b>实际结果</b><p class="actual">两种外语下主应用已切换，助手仍显示中文固定文案。</p></div>
+<details class="inspect"><summary>查看测试详情</summary><div class="compare"><div><h4>复现步骤</h4><p class="steps">分别切换两种语言，从已切换的列表打开助手。</p></div><div><h4>预期结果</h4><p class="expect">固定控件跟随系统语言。</p></div></div></details><div class="copyline"><button data-copy>复制用例</button><button data-link>复制链接</button></div></article>
+<article id="case-C09-03" class="pass" data-code="C09-03" data-status="通过" data-module="M09" data-sha="a6d48ec0e828257e079029731a5229c468703e049d7de02675f5f5b8f573ee57">
+<div class="meta"><span class="stamp">通过</span><a class="code" href="#case-C09-03">C09-03</a><h3>英文问答</h3></div>
+<div class="issue-tools"><span>处理状态</span><span class="reviewflag">关闭</span>
+<button class="primary" data-edit aria-expanded="false" aria-controls="edit-C09-03">编辑问题单</button></div>
+<div class="editor" id="edit-C09-03" hidden>
+<div class="edit-top"><label>处理状态 <select class="review" aria-label="C09-03 处理状态"><option>打开</option><option>已解决</option><option selected>关闭</option><option>重新打开</option><option>已挂起</option><option>设计如此</option><option>帮我复现</option></select></label>
+<span class="saved" role="status"></span></div>
+<div class="edit-grid"><label>开发备注<textarea class="devNote" rows="3" maxlength="4000" placeholder="原因、修改内容与修复版本"></textarea></label>
+<label>测试备注<textarea class="testNote" rows="3" maxlength="4000" placeholder="复测环境、现象与结论"></textarea></label></div></div>
+<div class="actual-box"><b>实际结果</b><p class="actual">输出语言和输入事实正确。</p></div>
+<div class="copyline"><button data-copy>复制用例</button><button data-link>复制链接</button></div></article>
+<article id="case-C09-04" class="pass" data-code="C09-04" data-status="通过" data-module="M09" data-sha="eaaebfc4d03a4bd45fd4a00993a628a7bd4aa6f3cbf7b638c2ae42768d417003">
+<div class="meta"><span class="stamp">通过</span><a class="code" href="#case-C09-04">C09-04</a><h3>时区切换</h3></div>
+<div class="issue-tools"><span>处理状态</span><span class="reviewflag">关闭</span>
+<button class="primary" data-edit aria-expanded="false" aria-controls="edit-C09-04">编辑问题单</button></div>
+<div class="editor" id="edit-C09-04" hidden>
+<div class="edit-top"><label>处理状态 <select class="review" aria-label="C09-04 处理状态"><option>打开</option><option>已解决</option><option selected>关闭</option><option>重新打开</option><option>已挂起</option><option>设计如此</option><option>帮我复现</option></select></label>
+<span class="saved" role="status"></span></div>
+<div class="edit-grid"><label>开发备注<textarea class="devNote" rows="3" maxlength="4000" placeholder="原因、修改内容与修复版本"></textarea></label>
+<label>测试备注<textarea class="testNote" rows="3" maxlength="4000" placeholder="复测环境、现象与结论"></textarea></label></div></div>
+<div class="actual-box"><b>实际结果</b><p class="actual">目标时区和恢复后的偏移均符合预期。</p></div>
+<div class="copyline"><button data-copy>复制用例</button><button data-link>复制链接</button></div></article>
+<article id="case-C09-05" class="pass" data-code="C09-05" data-status="通过" data-module="M09" data-sha="f42f513a5cec33d3fa1479edcb613a311eebff2809991211b97aa9b0519cebab">
+<div class="meta"><span class="stamp">通过</span><a class="code" href="#case-C09-05">C09-05</a><h3>语言恢复</h3></div>
+<div class="issue-tools"><span>处理状态</span><span class="reviewflag">关闭</span>
+<button class="primary" data-edit aria-expanded="false" aria-controls="edit-C09-05">编辑问题单</button></div>
+<div class="editor" id="edit-C09-05" hidden>
+<div class="edit-top"><label>处理状态 <select class="review" aria-label="C09-05 处理状态"><option>打开</option><option>已解决</option><option selected>关闭</option><option>重新打开</option><option>已挂起</option><option>设计如此</option><option>帮我复现</option></select></label>
+<span class="saved" role="status"></span></div>
+<div class="edit-grid"><label>开发备注<textarea class="devNote" rows="3" maxlength="4000" placeholder="原因、修改内容与修复版本"></textarea></label>
+<label>测试备注<textarea class="testNote" rows="3" maxlength="4000" placeholder="复测环境、现象与结论"></textarea></label></div></div>
+<div class="actual-box"><b>实际结果</b><p class="actual">原语言及输入法已恢复。</p></div>
+<div class="copyline"><button data-copy>复制用例</button><button data-link>复制链接</button></div></article></section><section class="group" id="module-M10" data-mid="M10"><header><h2><small>M10</small>屏幕锁定</h2><span class="mcount">4 条</span></header><article id="case-C10-01" class="pass" data-code="C10-01" data-status="通过" data-module="M10" data-sha="e4abbf7908b94cc1791301f280e88814fe3148b531d5ce25ef7eed2dc6942e0b">
+<div class="meta"><span class="stamp">通过</span><a class="code" href="#case-C10-01">C10-01</a><h3>位数选择</h3></div>
+<div class="issue-tools"><span>处理状态</span><span class="reviewflag">关闭</span>
+<button class="primary" data-edit aria-expanded="false" aria-controls="edit-C10-01">编辑问题单</button></div>
+<div class="editor" id="edit-C10-01" hidden>
+<div class="edit-top"><label>处理状态 <select class="review" aria-label="C10-01 处理状态"><option>打开</option><option>已解决</option><option selected>关闭</option><option>重新打开</option><option>已挂起</option><option>设计如此</option><option>帮我复现</option></select></label>
+<span class="saved" role="status"></span></div>
+<div class="edit-grid"><label>开发备注<textarea class="devNote" rows="3" maxlength="4000" placeholder="原因、修改内容与修复版本"></textarea></label>
+<label>测试备注<textarea class="testNote" rows="3" maxlength="4000" placeholder="复测环境、现象与结论"></textarea></label></div></div>
+<div class="actual-box"><b>实际结果</b><p class="actual">切换后输入占位数正确。</p></div>
+<div class="copyline"><button data-copy>复制用例</button><button data-link>复制链接</button></div></article>
+<article id="case-C10-02" class="pass" data-code="C10-02" data-status="通过" data-module="M10" data-sha="af053e4ee174ac89a040ec525c7e6cfd0b3326a64a01b8b235ce492732742d55">
+<div class="meta"><span class="stamp">通过</span><a class="code" href="#case-C10-02">C10-02</a><h3>输入与删除</h3></div>
+<div class="issue-tools"><span>处理状态</span><span class="reviewflag">关闭</span>
+<button class="primary" data-edit aria-expanded="false" aria-controls="edit-C10-02">编辑问题单</button></div>
+<div class="editor" id="edit-C10-02" hidden>
+<div class="edit-top"><label>处理状态 <select class="review" aria-label="C10-02 处理状态"><option>打开</option><option>已解决</option><option selected>关闭</option><option>重新打开</option><option>已挂起</option><option>设计如此</option><option>帮我复现</option></select></label>
+<span class="saved" role="status"></span></div>
+<div class="edit-grid"><label>开发备注<textarea class="devNote" rows="3" maxlength="4000" placeholder="原因、修改内容与修复版本"></textarea></label>
+<label>测试备注<textarea class="testNote" rows="3" maxlength="4000" placeholder="复测环境、现象与结论"></textarea></label></div></div>
+<div class="actual-box"><b>实际结果</b><p class="actual">未填满时停留首轮，删除生效。</p></div>
+<div class="copyline"><button data-copy>复制用例</button><button data-link>复制链接</button></div></article>
+<article id="case-C10-03" class="pass" data-code="C10-03" data-status="通过" data-module="M10" data-sha="d5e4bcd1b4f160521fa025e22a47b8a10d043d9023ba2c74a522cd2fe89c5797">
+<div class="meta"><span class="stamp">通过</span><a class="code" href="#case-C10-03">C10-03</a><h3>确认与返回</h3></div>
+<div class="issue-tools"><span>处理状态</span><span class="reviewflag">关闭</span>
+<button class="primary" data-edit aria-expanded="false" aria-controls="edit-C10-03">编辑问题单</button></div>
+<div class="editor" id="edit-C10-03" hidden>
+<div class="edit-top"><label>处理状态 <select class="review" aria-label="C10-03 处理状态"><option>打开</option><option>已解决</option><option selected>关闭</option><option>重新打开</option><option>已挂起</option><option>设计如此</option><option>帮我复现</option></select></label>
+<span class="saved" role="status"></span></div>
+<div class="edit-grid"><label>开发备注<textarea class="devNote" rows="3" maxlength="4000" placeholder="原因、修改内容与修复版本"></textarea></label>
+<label>测试备注<textarea class="testNote" rows="3" maxlength="4000" placeholder="复测环境、现象与结论"></textarea></label></div></div>
+<div class="actual-box"><b>实际结果</b><p class="actual">填满后进入确认，退出保持原状态。</p></div>
+<div class="copyline"><button data-copy>复制用例</button><button data-link>复制链接</button></div></article>
+<article id="case-C10-04" class="skip" data-code="C10-04" data-status="未测" data-module="M10" data-sha="aa151ebe547026388976f64ac83552d08be64ba97f804a9775144ae6d53e6e6e">
+<div class="meta"><span class="stamp">未测</span><a class="code" href="#case-C10-04">C10-04</a><h3>实际锁定</h3></div>
+<div class="issue-tools"><span>处理状态</span><span class="reviewflag">已挂起</span>
+<button class="primary" data-edit aria-expanded="false" aria-controls="edit-C10-04">编辑问题单</button></div>
+<div class="editor" id="edit-C10-04" hidden>
+<div class="edit-top"><label>处理状态 <select class="review" aria-label="C10-04 处理状态"><option>打开</option><option>已解决</option><option>关闭</option><option>重新打开</option><option selected>已挂起</option><option>设计如此</option><option>帮我复现</option></select></label>
+<span class="saved" role="status"></span></div>
+<div class="edit-grid"><label>开发备注<textarea class="devNote" rows="3" maxlength="4000" placeholder="原因、修改内容与修复版本"></textarea></label>
+<label>测试备注<textarea class="testNote" rows="3" maxlength="4000" placeholder="复测环境、现象与结论"></textarea></label></div></div>
+<div class="actual-box"><b>实际结果</b><p class="actual">未启用新密码，未验证解锁。</p></div>
+<div class="copyline"><button data-copy>复制用例</button><button data-link>复制链接</button></div></article></section><section class="group" id="module-M11" data-mid="M11"><header><h2><small>M11</small>项目与知识库</h2><span class="mcount">12 条</span></header><article id="case-C11-01" class="pass" data-code="C11-01" data-status="通过" data-module="M11" data-sha="e16501f27a0311687cceb61c3e7ad003738a7e6dbd2852b569eff65eef340d45">
+<div class="meta"><span class="stamp">通过</span><a class="code" href="#case-C11-01">C11-01</a><h3>分组切换</h3></div>
+<div class="issue-tools"><span>处理状态</span><span class="reviewflag">关闭</span>
+<button class="primary" data-edit aria-expanded="false" aria-controls="edit-C11-01">编辑问题单</button></div>
+<div class="editor" id="edit-C11-01" hidden>
+<div class="edit-top"><label>处理状态 <select class="review" aria-label="C11-01 处理状态"><option>打开</option><option>已解决</option><option selected>关闭</option><option>重新打开</option><option>已挂起</option><option>设计如此</option><option>帮我复现</option></select></label>
+<span class="saved" role="status"></span></div>
+<div class="edit-grid"><label>开发备注<textarea class="devNote" rows="3" maxlength="4000" placeholder="原因、修改内容与修复版本"></textarea></label>
+<label>测试备注<textarea class="testNote" rows="3" maxlength="4000" placeholder="复测环境、现象与结论"></textarea></label></div></div>
+<div class="actual-box"><b>实际结果</b><p class="actual">不同分组可打开并显示相应空状态。</p></div>
+<div class="copyline"><button data-copy>复制用例</button><button data-link>复制链接</button></div></article>
+<article id="case-C11-02" class="pass" data-code="C11-02" data-status="通过" data-module="M11" data-sha="739c0f6f10bf8292665145802d8a42e66eb53485dc56e16283f582c7dca459c7">
+<div class="meta"><span class="stamp">通过</span><a class="code" href="#case-C11-02">C11-02</a><h3>项目关联</h3></div>
+<div class="issue-tools"><span>处理状态</span><span class="reviewflag">关闭</span>
+<button class="primary" data-edit aria-expanded="false" aria-controls="edit-C11-02">编辑问题单</button></div>
+<div class="editor" id="edit-C11-02" hidden>
+<div class="edit-top"><label>处理状态 <select class="review" aria-label="C11-02 处理状态"><option>打开</option><option>已解决</option><option selected>关闭</option><option>重新打开</option><option>已挂起</option><option>设计如此</option><option>帮我复现</option></select></label>
+<span class="saved" role="status"></span></div>
+<div class="edit-grid"><label>开发备注<textarea class="devNote" rows="3" maxlength="4000" placeholder="原因、修改内容与修复版本"></textarea></label>
+<label>测试备注<textarea class="testNote" rows="3" maxlength="4000" placeholder="复测环境、现象与结论"></textarea></label></div></div>
+<div class="actual-box"><b>实际结果</b><p class="actual">空名称未创建，合法项目收到对应笔记。</p></div>
+<div class="copyline"><button data-copy>复制用例</button><button data-link>复制链接</button></div></article>
+<article id="case-C11-03" class="pass" data-code="C11-03" data-status="通过" data-module="M11" data-sha="86943930351a8b5e88be0253da98ea9d21177bddb242cefcb101e33b6366ed54">
+<div class="meta"><span class="stamp">通过</span><a class="code" href="#case-C11-03">C11-03</a><h3>来源筛选</h3></div>
+<div class="issue-tools"><span>处理状态</span><span class="reviewflag">关闭</span>
+<button class="primary" data-edit aria-expanded="false" aria-controls="edit-C11-03">编辑问题单</button></div>
+<div class="editor" id="edit-C11-03" hidden>
+<div class="edit-top"><label>处理状态 <select class="review" aria-label="C11-03 处理状态"><option>打开</option><option>已解决</option><option selected>关闭</option><option>重新打开</option><option>已挂起</option><option>设计如此</option><option>帮我复现</option></select></label>
+<span class="saved" role="status"></span></div>
+<div class="edit-grid"><label>开发备注<textarea class="devNote" rows="3" maxlength="4000" placeholder="原因、修改内容与修复版本"></textarea></label>
+<label>测试备注<textarea class="testNote" rows="3" maxlength="4000" placeholder="复测环境、现象与结论"></textarea></label></div></div>
+<div class="actual-box"><b>实际结果</b><p class="actual">两种来源可分别筛选，能打开原文。</p></div>
+<div class="copyline"><button data-copy>复制用例</button><button data-link>复制链接</button></div></article>
+<article id="case-C11-04" class="fail" data-code="C11-04" data-status="失败" data-module="M11" data-sha="268c106d78fed59684fa3d1507c620ce32ab9f47d283a6302ca7295fe3a4dd0e">
+<div class="meta"><span class="stamp">失败</span><a class="code" href="#case-C11-04">C11-04</a><h3>计划页</h3></div>
+<div class="issue-tools"><span>处理状态</span><span class="reviewflag">打开</span>
+<button class="primary" data-edit aria-expanded="false" aria-controls="edit-C11-04">编辑问题单</button></div>
+<div class="editor" id="edit-C11-04" hidden>
+<div class="edit-top"><label>处理状态 <select class="review" aria-label="C11-04 处理状态"><option selected>打开</option><option>已解决</option><option>关闭</option><option>重新打开</option><option>已挂起</option><option>设计如此</option><option>帮我复现</option></select></label>
+<span class="saved" role="status"></span></div>
+<div class="edit-grid"><label>开发备注<textarea class="devNote" rows="3" maxlength="4000" placeholder="原因、修改内容与修复版本"></textarea></label>
+<label>测试备注<textarea class="testNote" rows="3" maxlength="4000" placeholder="复测环境、现象与结论"></textarea></label></div></div>
+<div class="actual-box"><b>实际结果</b><p class="actual">新建空项目和仅一条来源的项目均出现数据量提示，重新加载后仍无可用视图。</p></div>
+<details class="inspect"><summary>查看测试详情</summary><div class="compare"><div><h4>复现步骤</h4><p class="steps">新建空项目，进入计划页，重试，再补充一条来源后复核。</p></div><div><h4>预期结果</h4><p class="expect">正常加载或显示可操作的空状态。</p></div></div></details><div class="copyline"><button data-copy>复制用例</button><button data-link>复制链接</button></div></article>
+<article id="case-C11-05" class="pass" data-code="C11-05" data-status="通过" data-module="M11" data-sha="51e8bcf0f37e7cbe8068bf73f779536ab2988ad79d52e3b599b6a93bd18e6a8d">
+<div class="meta"><span class="stamp">通过</span><a class="code" href="#case-C11-05">C11-05</a><h3>关联资料问答</h3></div>
+<div class="issue-tools"><span>处理状态</span><span class="reviewflag">关闭</span>
+<button class="primary" data-edit aria-expanded="false" aria-controls="edit-C11-05">编辑问题单</button></div>
+<div class="editor" id="edit-C11-05" hidden>
+<div class="edit-top"><label>处理状态 <select class="review" aria-label="C11-05 处理状态"><option>打开</option><option>已解决</option><option selected>关闭</option><option>重新打开</option><option>已挂起</option><option>设计如此</option><option>帮我复现</option></select></label>
+<span class="saved" role="status"></span></div>
+<div class="edit-grid"><label>开发备注<textarea class="devNote" rows="3" maxlength="4000" placeholder="原因、修改内容与修复版本"></textarea></label>
+<label>测试备注<textarea class="testNote" rows="3" maxlength="4000" placeholder="复测环境、现象与结论"></textarea></label></div></div>
+<div class="actual-box"><b>实际结果</b><p class="actual">能说明分工并区分前提和实际结果。</p></div>
+<div class="copyline"><button data-copy>复制用例</button><button data-link>复制链接</button></div></article>
+<article id="case-C11-06" class="pass" data-code="C11-06" data-status="通过" data-module="M11" data-sha="6d1a0754349a61cc76b2dabf07abe348831d5c7625544ba32bdf38e872d17562">
+<div class="meta"><span class="stamp">通过</span><a class="code" href="#case-C11-06">C11-06</a><h3>多种来源</h3></div>
+<div class="issue-tools"><span>处理状态</span><span class="reviewflag">关闭</span>
+<button class="primary" data-edit aria-expanded="false" aria-controls="edit-C11-06">编辑问题单</button></div>
+<div class="editor" id="edit-C11-06" hidden>
+<div class="edit-top"><label>处理状态 <select class="review" aria-label="C11-06 处理状态"><option>打开</option><option>已解决</option><option selected>关闭</option><option>重新打开</option><option>已挂起</option><option>设计如此</option><option>帮我复现</option></select></label>
+<span class="saved" role="status"></span></div>
+<div class="edit-grid"><label>开发备注<textarea class="devNote" rows="3" maxlength="4000" placeholder="原因、修改内容与修复版本"></textarea></label>
+<label>测试备注<textarea class="testNote" rows="3" maxlength="4000" placeholder="复测环境、现象与结论"></textarea></label></div></div>
+<div class="actual-box"><b>实际结果</b><p class="actual">总数和分类计数相符。</p></div>
+<div class="copyline"><button data-copy>复制用例</button><button data-link>复制链接</button></div></article>
+<article id="case-C11-07" class="pass" data-code="C11-07" data-status="通过" data-module="M11" data-sha="86f1452d49ae1e7dc95973386d01dcf10463a9f88ae9f9741f1b2d46dd6f2146">
+<div class="meta"><span class="stamp">通过</span><a class="code" href="#case-C11-07">C11-07</a><h3>状态问答</h3></div>
+<div class="issue-tools"><span>处理状态</span><span class="reviewflag">关闭</span>
+<button class="primary" data-edit aria-expanded="false" aria-controls="edit-C11-07">编辑问题单</button></div>
+<div class="editor" id="edit-C11-07" hidden>
+<div class="edit-top"><label>处理状态 <select class="review" aria-label="C11-07 处理状态"><option>打开</option><option>已解决</option><option selected>关闭</option><option>重新打开</option><option>已挂起</option><option>设计如此</option><option>帮我复现</option></select></label>
+<span class="saved" role="status"></span></div>
+<div class="edit-grid"><label>开发备注<textarea class="devNote" rows="3" maxlength="4000" placeholder="原因、修改内容与修复版本"></textarea></label>
+<label>测试备注<textarea class="testNote" rows="3" maxlength="4000" placeholder="复测环境、现象与结论"></textarea></label></div></div>
+<div class="actual-box"><b>实际结果</b><p class="actual">新增事项及完成状态变化均被正确识别。</p></div>
+<div class="copyline"><button data-copy>复制用例</button><button data-link>复制链接</button></div></article>
+<article id="case-C11-08" class="pass" data-code="C11-08" data-status="通过" data-module="M11" data-sha="979f9f0680c9bc7f930fd21cb296cf2b8d944c9c30cf676f957c845c43f102a7">
+<div class="meta"><span class="stamp">通过</span><a class="code" href="#case-C11-08">C11-08</a><h3>状态筛选</h3></div>
+<div class="issue-tools"><span>处理状态</span><span class="reviewflag">关闭</span>
+<button class="primary" data-edit aria-expanded="false" aria-controls="edit-C11-08">编辑问题单</button></div>
+<div class="editor" id="edit-C11-08" hidden>
+<div class="edit-top"><label>处理状态 <select class="review" aria-label="C11-08 处理状态"><option>打开</option><option>已解决</option><option selected>关闭</option><option>重新打开</option><option>已挂起</option><option>设计如此</option><option>帮我复现</option></select></label>
+<span class="saved" role="status"></span></div>
+<div class="edit-grid"><label>开发备注<textarea class="devNote" rows="3" maxlength="4000" placeholder="原因、修改内容与修复版本"></textarea></label>
+<label>测试备注<textarea class="testNote" rows="3" maxlength="4000" placeholder="复测环境、现象与结论"></textarea></label></div></div>
+<div class="actual-box"><b>实际结果</b><p class="actual">完成和恢复后分组计数正确，时间异常另列。</p></div>
+<div class="copyline"><button data-copy>复制用例</button><button data-link>复制链接</button></div></article>
+<article id="case-C11-09" class="fail" data-code="C11-09" data-status="失败" data-module="M11" data-sha="a2b99defee4bcc5f303c119a6c27892e056d98b25dfb1d3da266a2b168da8771">
+<div class="meta"><span class="stamp">失败</span><a class="code" href="#case-C11-09">C11-09</a><h3>待办时间</h3></div>
+<div class="issue-tools"><span>处理状态</span><span class="reviewflag">打开</span>
+<button class="primary" data-edit aria-expanded="false" aria-controls="edit-C11-09">编辑问题单</button></div>
+<div class="editor" id="edit-C11-09" hidden>
+<div class="edit-top"><label>处理状态 <select class="review" aria-label="C11-09 处理状态"><option selected>打开</option><option>已解决</option><option>关闭</option><option>重新打开</option><option>已挂起</option><option>设计如此</option><option>帮我复现</option></select></label>
+<span class="saved" role="status"></span></div>
+<div class="edit-grid"><label>开发备注<textarea class="devNote" rows="3" maxlength="4000" placeholder="原因、修改内容与修复版本"></textarea></label>
+<label>测试备注<textarea class="testNote" rows="3" maxlength="4000" placeholder="复测环境、现象与结论"></textarea></label></div></div>
+<div class="actual-box"><b>实际结果</b><p class="actual">未设置时间的待办完成再恢复后多出零点时间，主列表误报逾期。清除时间后复测再次出现。</p></div>
+<details class="inspect"><summary>查看测试详情</summary><div class="compare"><div><h4>复现步骤</h4><p class="steps">创建无日期事项，标记完成再恢复，到主列表对照。</p></div><div><h4>预期结果</h4><p class="expect">完成状态的变更应保留原先的空日期。</p></div></div></details><div class="copyline"><button data-copy>复制用例</button><button data-link>复制链接</button></div></article>
+<article id="case-C11-10" class="fail" data-code="C11-10" data-status="失败" data-module="M11" data-sha="37f2a54f2e4c4ead4584f02174eebea6526ad39b26fcd949902d42f631e99a5d">
+<div class="meta"><span class="stamp">失败</span><a class="code" href="#case-C11-10">C11-10</a><h3>报告反馈</h3></div>
+<div class="issue-tools"><span>处理状态</span><span class="reviewflag">打开</span>
+<button class="primary" data-edit aria-expanded="false" aria-controls="edit-C11-10">编辑问题单</button></div>
+<div class="editor" id="edit-C11-10" hidden>
+<div class="edit-top"><label>处理状态 <select class="review" aria-label="C11-10 处理状态"><option selected>打开</option><option>已解决</option><option>关闭</option><option>重新打开</option><option>已挂起</option><option>设计如此</option><option>帮我复现</option></select></label>
+<span class="saved" role="status"></span></div>
+<div class="edit-grid"><label>开发备注<textarea class="devNote" rows="3" maxlength="4000" placeholder="原因、修改内容与修复版本"></textarea></label>
+<label>测试备注<textarea class="testNote" rows="3" maxlength="4000" placeholder="复测环境、现象与结论"></textarea></label></div></div>
+<div class="actual-box"><b>实际结果</b><p class="actual">生成后同时提示已更新与暂无内容。补充另一类来源后仍出现。</p></div>
+<details class="inspect"><summary>查看测试详情</summary><div class="compare"><div><h4>复现步骤</h4><p class="steps">在项目中请求生成，检查最终提示与正文状态。</p></div><div><h4>预期结果</h4><p class="expect">没有内容时应说明原因，提示与正文应一致。</p></div></div></details><div class="copyline"><button data-copy>复制用例</button><button data-link>复制链接</button></div></article>
+<article id="case-C11-11" class="block" data-code="C11-11" data-status="受阻" data-module="M11" data-sha="1866744919ab27b7712d28eb248fed31966672e1f967f2c3b987059644970f98">
+<div class="meta"><span class="stamp">受阻</span><a class="code" href="#case-C11-11">C11-11</a><h3>成员协作</h3></div>
+<div class="issue-tools"><span>处理状态</span><span class="reviewflag">已挂起</span>
+<button class="primary" data-edit aria-expanded="false" aria-controls="edit-C11-11">编辑问题单</button></div>
+<div class="editor" id="edit-C11-11" hidden>
+<div class="edit-top"><label>处理状态 <select class="review" aria-label="C11-11 处理状态"><option>打开</option><option>已解决</option><option>关闭</option><option>重新打开</option><option selected>已挂起</option><option>设计如此</option><option>帮我复现</option></select></label>
+<span class="saved" role="status"></span></div>
+<div class="edit-grid"><label>开发备注<textarea class="devNote" rows="3" maxlength="4000" placeholder="原因、修改内容与修复版本"></textarea></label>
+<label>测试备注<textarea class="testNote" rows="3" maxlength="4000" placeholder="复测环境、现象与结论"></textarea></label></div></div>
+<div class="actual-box"><b>实际结果</b><p class="actual">当前无可访问的测试团队。</p></div>
+<div class="copyline"><button data-copy>复制用例</button><button data-link>复制链接</button></div></article>
+<article id="case-C11-12" class="block" data-code="C11-12" data-status="受阻" data-module="M11" data-sha="58e28363715dab64bd6e4e24173ae8a27f62434c62f95f0ab720b87b90b2e94a">
+<div class="meta"><span class="stamp">受阻</span><a class="code" href="#case-C11-12">C11-12</a><h3>总结更新</h3></div>
+<div class="issue-tools"><span>处理状态</span><span class="reviewflag">已挂起</span>
+<button class="primary" data-edit aria-expanded="false" aria-controls="edit-C11-12">编辑问题单</button></div>
+<div class="editor" id="edit-C11-12" hidden>
+<div class="edit-top"><label>处理状态 <select class="review" aria-label="C11-12 处理状态"><option>打开</option><option>已解决</option><option>关闭</option><option>重新打开</option><option selected>已挂起</option><option>设计如此</option><option>帮我复现</option></select></label>
+<span class="saved" role="status"></span></div>
+<div class="edit-grid"><label>开发备注<textarea class="devNote" rows="3" maxlength="4000" placeholder="原因、修改内容与修复版本"></textarea></label>
+<label>测试备注<textarea class="testNote" rows="3" maxlength="4000" placeholder="复测环境、现象与结论"></textarea></label></div></div>
+<div class="actual-box"><b>实际结果</b><p class="actual">缺少可复核的录音总结和有效的刷新周期。</p></div>
+<div class="copyline"><button data-copy>复制用例</button><button data-link>复制链接</button></div></article></section></div></div>
+<footer>思必驰测试质量部　·　公开版<a href="#overview">返回顶部 ↑</a></footer></main>
+<dialog id="viewer"><div class="toolbar"><b id="caption"></b><button id="prev">上一张</button><button id="nextPhoto">下一张</button><button id="zoom">放大</button><button data-close>关闭</button></div><div class="scroll"><img id="picture" alt=""></div></dialog>
+<dialog id="fallback"><div class="toolbar"><b>请手动复制用例</b><button data-close>关闭</button></div><textarea readonly id="manual" rows="12"></textarea></dialog>
+<div id="toast" hidden role="status"></div>
+<script>"use strict";
+const REVIEW_SYNC_ENDPOINT="https://report-review-sync-37d44ccba49e.pages.dev";
+const workflow=["打开", "已解决", "关闭", "重新打开", "已挂起", "设计如此", "帮我复现"];
+// AINOTE-REVIEW-4.0
+function connectReview({rows,endpoint,hash,store,update,workflow}) {
+  const reportId=location.pathname.replace(/\/index\.html$/i,'').replace(/\/+$/,'')||'/';
+  const shared=location.protocol==='https:' && /^https:\/\/[a-z0-9.-]+(?::\d+)?$/i.test(endpoint);
+  const fields={workflow:'.review,.workflow-status',dev:'.devNote,.dev-remark',test:'.testNote,.test-remark',desc:'.desc'};
+  const labels={workflow:'处理状态',dev:'开发备注',test:'测试备注',desc:'问题描述'};
+  const entries=new Map(), panels=new Map(), badges=new Map(), client=shared?crypto.randomUUID():'';
+  function make(tag,cls,text){const n=document.createElement(tag);if(cls)n.className=cls;if(text)n.textContent=text;return n}
+  function btn(text,click){const b=make('button','rv-btn',text);b.type='button';b.onclick=click;return b}
+  const style=make('style','',[
+   '.rv-bar{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;max-width:100%;font-size:13px}',
+   '.rv-bar #reviewConnection{color:#204674;font-weight:600}.rv-bar .rv-btn,.rv-dialog .rv-btn,.rv-alert .rv-btn{color:#fff!important;background:#1457b8!important;border:1px solid #134d9b!important;padding:6px 12px;line-height:1.5;border-radius:7px;cursor:pointer;font-weight:600;font-size:13px;min-height:34px;white-space:normal}',
+   '.rv-bar .rv-btn:hover,.rv-dialog .rv-btn:hover,.rv-alert .rv-btn:hover{background:#103f8a!important}.rv-alert .rv-btn{margin:4px 6px 0 0}',
+   'dialog.rv-dialog[open]{box-sizing:border-box;width:min(420px,94vw);max-width:94vw;max-height:90vh;height:fit-content;min-height:0;margin:auto;overflow:auto;padding:24px;border:1px solid #c6d9fa;border-radius:16px;background:#fff;color:#153560;box-shadow:0 10px 50px #0e346642;line-height:1.7}',
+   '.rv-dialog::backdrop{background:#0b224675}.rv-dialog h2{font-size:19px;color:#102f61;margin:0 0 8px}.rv-dialog input{box-sizing:border-box;display:block;color:#112948;background:white;border:1px solid #738eb5;border-radius:6px;padding:10px;width:100%;font-size:16px;margin:12px 0}.rv-dialog button+button{margin-left:10px}.rv-error{color:#942d16;font-size:14px}',
+   '.rv-alert{overflow-wrap:anywhere;color:#683708;background:#fff5db;border:1px solid #ddb668;padding:12px;line-height:1.7;border-radius:8px;font-size:14px;margin:8px 0}.rv-alert pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;background:white;color:#12294b;padding:8px;border-radius:5px;max-height:14em;overflow:auto}',
+   '.rv-source{font:normal 12px/1.6 system-ui;color:#304c73;white-space:normal;overflow-wrap:anywhere}.rv-source:empty{display:none}.peer-edit[hidden],.rv-alert[hidden],.rv-dialog:not([open]){display:none!important}',
+   '@media print{.rv-bar,.rv-alert,.rv-dialog,.peer-edit{display:none!important}}'
+  ].join('\n'));document.head.append(style);
+  const bar=make('span','rv-bar'),banner=make('span');banner.id='reviewConnection';banner.setAttribute('role','status');
+  bar.append(banner);document.getElementById('info').after(bar);
+  const say=t=>{if(banner.textContent!==t)banner.textContent=t};
+  let code='',user='',epoch=0,reading=false,lease=null,beat,lastFocus=0,waiting=null,authBusy=false;
+  const dialog=make('dialog','rv-dialog'),form=make('form'),input=make('input'),error=make('p','rv-error');
+  input.type='password';input.autocomplete='off';input.placeholder='粘贴个人访问码';input.setAttribute('aria-label','个人访问码');
+  input.spellcheck=false;error.setAttribute('role','alert');dialog.setAttribute('aria-labelledby','rvTitle');
+  const title=make('h2','','解锁协作');title.id='rvTitle';
+  const submit=btn('验证并进入',null);submit.type='submit';
+  form.append(title,make('p','','报告原文和处理状态公开。使用个人访问码查看备注、编辑问题单。修改会记录授权姓名。'),input,error,submit,btn('取消',()=>dialog.close()));
+  dialog.append(form);
+  function login(row){waiting=row||null;error.textContent='';input.value='';dialog.showModal();input.focus()}
+  const action=btn('授权登录',()=>user?logout():login());
+  const dirty=i=>i.pending||i.sending||i.conflict;
+  const anyDirty=()=>[...entries.values()].some(dirty);
+  function renderState(row){
+    const list=panels.get(row),tag=row.querySelector('.saved,.save-state');if(!tag)return;
+    tag.textContent=!shared?'仅保存在当前浏览器':!user?'登录后可查看备注和编辑':
+      list.some(i=>i.conflict)?'版本冲突，草稿已保留，请选择处理方式':
+      list.some(i=>i.blocked)?'原记录有变动，已暂停该字段':
+      list.some(i=>i.failed)?'尚未同步，正在重试，请勿关闭页面':
+      list.some(dirty)?'正在同步…':'已同步';
+  }
+  function status(){
+    const n=[...entries.values()].filter(i=>i.conflict);
+    say(!user?'公开只读 · 备注需授权':user+' · '+(n.length?n.length+' 处冲突待处理':'协作已连接'));
+    action.textContent=user?'退出协作':'授权登录';
+    next.hidden=!n.length;
+    if(n.length)next.textContent='查看冲突 '+n[0].key.split('--')[0];
+  }
+  const next=btn('查看冲突',()=>{
+    const i=[...entries.values()].find(i=>i.conflict);
+    if(!i)return;
+    (document.getElementById('reset')||document.getElementById('clear'))?.click();
+    const mode=document.getElementById('status-filter');if(mode){mode.value='all';document.getElementById('workflowFilter').value='';update()}
+    showEditor(i.row);i.alert.scrollIntoView({block:'center'});
+  });next.hidden=true;
+  function showEditor(row){
+    const panel=row.querySelector('.editor,.review-panel');
+    if(panel?.hidden)row.querySelector('[data-edit]')?.click();
+  }
+  function reset(){
+    ++epoch;end();code='';user='';reading=false;
+    for(const i of entries.values()){
+      clearTimeout(i.timer);i.version=0;i.pending=i.failed=i.sending=i.blocked=false;i.conflict=null;i.held=null;i.delay=1000;
+      i.el.disabled=true;i.source.textContent='';i.alert.replaceChildren();i.alert.hidden=true;
+      i.el.value=i.field==='workflow'?i.publicValue:i.initial;
+    }
+    for(const row of rows){
+      const panel=row.querySelector('.editor,.review-panel');if(panel&&!panel.hidden)row.querySelector('[data-edit]')?.click();
+      const b=badges.get(row);b.hidden=true;b.textContent='';store(row);renderState(row);
+    }
+    const manual=document.getElementById('manual');if(manual)manual.value='';
+    const fallback=document.getElementById('fallback');if(fallback?.open)fallback.close();
+    for(const el of document.querySelectorAll('#find,input[type=search],main input:not([type])'))el.value='';
+    status();update();
+  }
+  function logout(){
+    if(anyDirty()&&!confirm('仍有未保存或冲突的修改。退出将丢弃本页草稿，确定退出吗？'))return;
+    reset();pull();
+  }
+  async function api(body=null,accessValue=code,path='state'){
+    const headers={};if(accessValue)headers.Authorization='Bearer '+accessValue;
+    if(body)headers['Content-Type']='application/json';
+    const res=await fetch(endpoint+'/v4/'+path+(body?'':'?report='+encodeURIComponent(reportId)),{
+      method:body?'PUT':'GET',headers,body:body?JSON.stringify({...body,reportId}):undefined,
+      cache:'no-store',credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',keepalive:path==='presence',signal:AbortSignal.timeout(12000)});
+    if(res.status===401)throw Error('unauthorized');
+    if(!res.ok&&res.status!==409)throw Error('unavailable');
+    const data=await res.json();
+    if(body?(res.status===409?!data.item:!data.ok):(data.reportId!==reportId||!Array.isArray(data.items)||!!accessValue!==!!data.user))throw Error('invalid');
+    return data;
+  }
+  function failed(e){
+    if(e.message==='unauthorized'&&user){reset();say('授权已失效，已退出协作');return}
+    say(user?'共享连接中断 · 正在重试':'共享状态暂不可用 · 只读');
+  }
+  let chain=Promise.resolve();
+  function signal(i,active){
+    const accessValue=code;
+    if(!accessValue)return;
+    chain=chain.then(async()=>api({client,caseId:i.key,originalHash:await hash(i.row),active},accessValue,'presence')).catch(()=>{if(accessValue===code&&active)say('协作已连接 · 编辑提示暂不可用')});
+  }
+  function end(){if(lease){signal(lease,false);lease=null;clearInterval(beat)}}
+  function start(i){
+    if(!user||document.hidden||i.blocked)return;
+    lastFocus=Date.now();if(lease===i)return;end();lease=i;signal(i,true);
+    beat=setInterval(()=>{if(document.hidden||document.activeElement!==i.el||Date.now()-lastFocus>60000)end();else signal(i,true)},8000);
+  }
+  const stamp=t=>(t.author||'')+(t.author?' · ':'')+new Date(t.updatedAt).toLocaleString('zh-CN',{hour12:false})+' · v'+t.version;
+  function remember(i){store(i.row);renderState(i.row);if(i.field==='workflow'||!i.pending)update();status()}
+  function apply(i,t,keep=false){
+    i.version=t.version;i.held=null;i.conflict=null;i.failed=false;i.alert.hidden=true;i.alert.replaceChildren();
+    if(i.field==='workflow')i.publicValue=t.remark;
+    i.source.textContent=user?stamp(t):'';
+    if(!keep){i.el.value=t.remark;i.pending=false}
+  }
+  function conflict(i,t){
+    i.conflict=t;i.held=null;i.pending=false;i.failed=false;clearTimeout(i.timer);
+    i.alert.hidden=false;
+    const addLocal=btn('保留我的版本',()=>{if(i.conflict!==t)return;apply(i,t,true);queue(i,0)});
+    const useRemote=btn('使用对方版本',()=>{if(i.conflict!==t)return;apply(i,t);remember(i)});
+    i.alert.replaceChildren(make('strong','',labels[i.field]+'有冲突 · '+stamp(t)),make('div','','对方已保存的内容'),make('pre','',t.remark||'（空）'),
+      make('div','',i.field==='workflow'?'你选择的状态已保留，请确认采用哪一版。':'上方输入框保留了你的草稿。可继续修改，或合并后再保存。'),useRemote,addLocal);
+    if(i.field!=='workflow')i.alert.append(btn('合并到草稿',()=>{
+      const v=[t.remark,i.el.value].filter(Boolean).join('\n');
+      if(v.length>4000){i.alert.append(make('div','','合并后超过 4000 字，请手动精简。'));return}
+      i.el.value=v;store(i.row);addLocal.textContent='保存合并结果';i.el.focus();
+    }));
+    renderState(i.row);status();
+  }
+  function queue(i,delay=350){
+    if(!user||i.blocked)return;
+    if(i.conflict){remember(i);return}
+    if(i.held){if(i.held.remark===i.el.value)apply(i,i.held);else conflict(i,i.held);remember(i);return}
+    i.pending=true;i.failed=false;clearTimeout(i.timer);i.timer=setTimeout(()=>save(i),delay);
+    remember(i);
+  }
+  async function save(i){
+    if(!user||!i.pending||i.conflict||i.sending||i.blocked)return;
+    const current=epoch,accessValue=code,value=i.el.value,version=i.version;
+    i.sending=true;i.pending=false;
+    try{
+      const originalHash=await hash(i.row);if(current!==epoch)return;
+      const data=await api({caseId:i.key,originalHash,remark:value,version},accessValue);
+      if(current!==epoch)return;
+      const t=data.item;
+      if(t.originalHash!==originalHash){block(i);return}
+      if(t.caseId!==i.key||!Number.isSafeInteger(t.version)||t.version<=version)throw Error('invalid');
+      i.delay=1000;i.failed=false;
+      if(!data.ok&&t.remark!==value)conflict(i,t);
+      else apply(i,t,i.pending);
+    }catch(e){
+      if(current!==epoch)return;
+      i.pending=true;i.failed=true;i.delay=Math.min(30000,i.delay*2);failed(e);
+    }finally{
+      if(current===epoch){
+        i.sending=false;
+        if(i.pending&&!i.conflict&&!i.blocked){clearTimeout(i.timer);i.timer=setTimeout(()=>save(i),i.failed?i.delay:50)}
+        remember(i);
+        if(i.failed)say('尚有修改待重试 · 请勿关闭页面');
+      }
+    }
+  }
+  function block(i){i.blocked=true;i.el.disabled=true;i.source.textContent='原文已变更，已暂停此字段，需管理员核对';renderState(i.row)}
+  async function sync(data,current){
+    const peers=new Map(),list=[];let changed=false;
+    for(const t of data.items){
+      const i=entries.get(t.caseId);if(!i||(!user&&i.field!=='workflow')||i.sending||i.blocked||!Number.isSafeInteger(t.version)||t.version<=i.version||typeof t.remark!=='string')continue;
+      if(i.field==='workflow'&&!workflow.includes(t.remark))continue;
+      list.push([i,t,hash(i.row)]);
+    }
+    for(const [i,t,digest] of list){
+      const h=await digest;if(epoch!==current)return;
+      if(i.sending||t.version<=i.version)continue;
+      if(h!==t.originalHash){block(i);continue}
+      if(i.conflict&&i.conflict.version>=t.version)continue;
+      if(i.pending||i.conflict){
+        if(i.el.value===t.remark)apply(i,t);else conflict(i,t);
+      }else if(user&&document.activeElement===i.el&&i.el.value!==t.remark){
+        i.held=t;i.source.textContent='他人已更新，移开焦点可查看，继续编辑将保留两版';
+        continue;
+      }else apply(i,t);
+      store(i.row);renderState(i.row);changed=true;
+    }
+    for(const p of data.peers||[]){
+      const i=entries.get(p.caseId);if(!user||!i||p.client===client||p.originalHash!==await hash(i.row))continue;
+      if(!peers.has(i.row))peers.set(i.row,new Set());peers.get(i.row).add(p.name+' · '+labels[i.field]);
+    }
+    if(epoch!==current)return;
+    for(const [row,tag] of badges){const who=peers.get(row);tag.hidden=!who;tag.textContent=who?'正在编辑 · '+[...who].join('、'):''}
+    status();if(changed)update();
+  }
+  async function pull(){
+    if(reading||document.hidden||authBusy)return;
+    const current=epoch;reading=true;
+    try{const data=await api();if(current===epoch)await sync(data,current)}
+    catch(e){if(current===epoch)failed(e)}
+    finally{if(current===epoch)reading=false}
+  }
+  form.onsubmit=async e=>{
+    e.preventDefault();if(authBusy)return;
+    const accessValue=input.value.trim();input.value='';
+    if(!/^[a-f0-9]{64}$/.test(accessValue)){error.textContent='请粘贴完整的个人访问码。';return}
+    const current=++epoch;reading=false;authBusy=true;submit.disabled=true;error.textContent='正在验证…';
+    try{
+      const data=await api(null,accessValue);
+      if(!dialog.open||current!==epoch)return;
+      user=data.user;code=accessValue;
+      for(const i of entries.values())i.version=0;
+      await sync(data,current);
+      if(!dialog.open||current!==epoch){if(current===epoch)reset();return}
+      for(const i of entries.values())i.el.disabled=!!i.blocked;
+      for(const row of rows)renderState(row);
+      dialog.close();if(waiting)showEditor(waiting);
+    }catch(err){if(current===epoch){if(user)reset();error.textContent=err.message==='unauthorized'?'访问码无效或已停用。':'连接失败，请稍后重试。'}}
+    finally{authBusy=false;submit.disabled=false}
+  };
+  dialog.addEventListener('close',()=>{input.value='';if(!user){epoch++;reading=false}});
+  for(const row of rows){
+    const badge=make('span','peer-edit');badge.hidden=true;badge.setAttribute('role','status');
+    (row.querySelector('.reviewflag,.row')||row.firstElementChild).after(badge);badges.set(row,badge);
+    const id=row.dataset.code||row.dataset.id,items=[];panels.set(row,items);
+    const editor=row.querySelector('.editor,.review-panel');
+    if(shared)row.querySelector('[data-edit]')?.addEventListener('click',e=>{
+      if(!user&&editor?.hidden){e.preventDefault();e.stopImmediatePropagation();login(row)}
+    },true);
+    for(const [field,selector] of Object.entries(fields)){
+      const el=row.querySelector(selector);if(!el)continue;
+      if(el.tagName==='TEXTAREA')el.maxLength=4000;
+      const key=id+'--'+field,source=make('span','rv-source'),alert=make('div','rv-alert');alert.setAttribute('role','alert');alert.hidden=true;
+      const i={row,el,key,field,source,alert,initial:el.value,publicValue:el.value,version:0,delay:1000};
+      entries.set(key,i);items.push(i);
+      if(shared){
+        el.disabled=true;el.after(source);(editor||row).append(alert);
+        el.addEventListener('focus',()=>start(i));
+        el.addEventListener('blur',()=>{
+          if(lease===i)end();
+          if(i.held&&!dirty(i)){apply(i,i.held);remember(i)}
+          if(i.pending)save(i);
+        });
+      }
+      el.addEventListener(field==='workflow'?'change':'input',()=>{
+        if(shared){if(!user)return;if(document.activeElement===el)start(i);queue(i)}
+        else{const ok=store(row);row.querySelector('.saved,.save-state').textContent=ok===false?'浏览器保存失败，请先备份':'已保存至本机浏览器';if(field==='workflow')update()}
+      });
+    }
+    renderState(row);
+  }
+  if(!shared){say('离线复核 · 仅保存在当前浏览器');return}
+  document.body.append(dialog);bar.append(action,next);status();
+  window.addEventListener('beforeunload',e=>{if(anyDirty()){e.preventDefault();e.returnValue=''}});
+  const flush=()=>{for(const i of entries.values())if(i.pending)save(i)};
+  document.addEventListener('visibilitychange',()=>{if(document.hidden){end();flush()}else pull()});
+  window.addEventListener('pagehide',()=>{end();if(!anyDirty())reset()});
+  window.addEventListener('pageshow',e=>{if(e.persisted)pull()});
+  window.addEventListener('online',()=>{flush();pull()});
+  pull();setInterval(pull,4000);
+}
+
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>Array.from(r.querySelectorAll(s));
+const rows=$$('article'), groups=$$('.group'), find=$('#find'), verdict=$('#verdict'), reviewFilter=$('#reviewFilter');
+const local=!REVIEW_SYNC_ENDPOINT, prefix='qa-review-v4:'+document.body.dataset.run+':';
+const key=r=>prefix+r.dataset.code+':'+r.dataset.sha;
+let mod='', toastId;
+function notify(text){const t=$('#toast');t.textContent=text;t.hidden=false;clearTimeout(toastId);toastId=setTimeout(()=>t.hidden=true,2300)}
+function state(r){return {status:$('.review',r).value,dev:$('.devNote',r).value,test:$('.testNote',r).value}}
+function mark(r){const s=state(r);$('.reviewflag',r).textContent=s.status+((s.dev||s.test)?' · 有备注':'')}
+function store(r){
+  mark(r);
+  if(!local)return true;
+  try{localStorage.setItem(key(r),JSON.stringify(state(r)));return true}
+  catch{notify('浏览器保存失败，请复制用例备份');return false}
+}
+function details(){return rows.filter(r=>!r.hidden).map(r=>$('.inspect',r)).filter(Boolean)}
+function expander(){const list=details();$('#expand').disabled=!list.length;$('#expand').textContent=list.some(d=>!d.open)?'展开详情':'收起详情'}
+function update(){
+  const term=find.value.trim().toLowerCase();let count=0;
+  for(const btn of $$('.module'))btn.setAttribute('aria-pressed',String(mod===btn.dataset.mod));
+  for(const btn of $$('.metric'))btn.setAttribute('aria-pressed',String(verdict.value===btn.dataset.state));
+  for(const r of rows){
+    const s=state(r);
+    r.hidden=!!((mod&&r.dataset.module!==mod)||(verdict.value&&r.dataset.status!==verdict.value)||(reviewFilter.value&&s.status!==reviewFilter.value)||(term&&!([r.indexText,s.dev,s.test].join(' ').toLowerCase().includes(term))));
+    if(!r.hidden)count++;
+  }
+  for(const g of groups){
+    const n=$$('article:not([hidden])',g).length;
+    g.hidden=n===0;$('.mcount',g).textContent=n+' 条';
+  }
+  $('#info').textContent='显示 '+count+' / '+rows.length+' 条';$('#empty').hidden=count!==0;expander();
+}
+function reset(){mod='';find.value='';verdict.value='';reviewFilter.value='';update()}
+function unhash(){if(location.hash)try{history.replaceState(null,'',location.href.split('#')[0])}catch{}}
+function filter(){unhash();update()}
+for(const btn of $$('.module'))btn.onclick=()=>{mod=btn.dataset.mod;filter();$('#work').scrollIntoView()};
+for(const btn of $$('.metric'))btn.onclick=()=>{reset();verdict.value=btn.dataset.state;filter();$('#work').scrollIntoView()};
+find.oninput=verdict.onchange=reviewFilter.onchange=filter;
+$('#reset').onclick=$('#clear').onclick=()=>{unhash();reset()};
+$('#expand').onclick=()=>{const d=details(),open=d.some(i=>!i.open);for(const i of d)i.open=open;expander()};
+$('#print').onclick=()=>window.print();
+let printed=[];
+window.addEventListener('beforeprint',()=>{printed=details().filter(i=>!i.open);for(const d of printed)d.open=true});
+window.addEventListener('afterprint',()=>{for(const d of printed)d.open=false;printed=[]});
+function jump(){
+  const node=document.getElementById(location.hash.slice(1));
+  if(!node)return;
+  if(node.matches('article')){reset();const d=$('.inspect',node);if(d)d.open=true;node.scrollIntoView({block:'start'})}
+  else if(node.matches('.group')){reset();mod=node.dataset.mid;update();node.scrollIntoView({block:'start'})}
+}
+window.addEventListener('hashchange',jump);
+function offsets(){const f=$('.filters');document.documentElement.style.setProperty('--offset',(getComputedStyle(f).position==='sticky'?f.offsetHeight+22:12)+'px')}
+if(window.ResizeObserver)new ResizeObserver(offsets).observe($('.filters'));
+window.addEventListener('resize',offsets);
+function textOf(s,r){return $(s,r)?.textContent.trim()||''}
+function caseText(r){
+  const s=state(r);
+  return [document.title,$('.attrs').innerText,r.dataset.code+' '+textOf('h3',r),textOf('h2',r.closest('.group')),
+    '测试结论　'+r.dataset.status,'处理状态　'+s.status,textOf('.basis',r),...$$('.compare>div',r).map(d=>textOf('h4',d)+'　'+textOf('p',d)),
+    '实际结果　'+textOf('.actual',r),s.dev&&'开发备注　'+s.dev,s.test&&'测试备注　'+s.test,
+    location.protocol==='https:'&&location.href.split('#')[0]+'#'+r.id].filter(Boolean).join('\n')
+}
+async function copy(text){
+  try{await navigator.clipboard.writeText(text);notify('已复制')}
+  catch{$('#manual').value=text;$('#fallback').showModal();$('#manual').select()}
+}
+for(const b of $$('[data-close]'))b.onclick=()=>b.closest('dialog').close();
+$('#fallback').onclose=()=>$('#manual').value='';
+const viewer=$('#viewer'), picture=$('#picture');
+let shots=[], cursor=0;
+function zoom(enlarged){picture.classList.toggle('enlarged',enlarged);$('#zoom').textContent=enlarged?'适应窗口':'放大'}
+function show(index){
+  cursor=(index+shots.length)%shots.length;const im=$('img',shots[cursor]);
+  picture.src=im.src;picture.alt=im.alt;$('#caption').textContent=(cursor+1)+' / '+shots.length+'　'+im.alt;
+  $('#prev').hidden=$('#nextPhoto').hidden=shots.length<2;zoom(false);
+  if(!viewer.open)viewer.showModal();
+}
+$('#prev').onclick=()=>show(cursor-1);$('#nextPhoto').onclick=()=>show(cursor+1);
+picture.onclick=$('#zoom').onclick=()=>zoom(!picture.classList.contains('enlarged'));
+viewer.onkeydown=e=>{if(e.key==='ArrowLeft')show(cursor-1);if(e.key==='ArrowRight')show(cursor+1)};
+viewer.onclose=()=>{picture.removeAttribute('src');shots=[]};
+for(const img of $$('[data-clone]'))img.src=document.getElementById(img.dataset.clone).src;
+for(const r of rows){
+  r.indexText=[textOf('header',r.closest('.group')),r.dataset.code,r.dataset.status,...$$('h3,.basis,.steps,.expect,.actual,.proof',r).map(el=>el.textContent)].join(' ');
+  if(local)try{
+    const x=JSON.parse(localStorage.getItem(key(r)));
+    if(x&&workflow.includes(x.status))$('.review',r).value=x.status;
+    if(typeof x?.dev==='string')$('.devNote',r).value=x.dev;
+    if(typeof x?.test==='string')$('.testNote',r).value=x.test;
+  }catch{}
+  mark(r);
+  const btn=$('[data-edit]',r),panel=$('.editor',r);
+  btn.onclick=()=>{panel.hidden=!panel.hidden;btn.setAttribute('aria-expanded',String(!panel.hidden));btn.textContent=panel.hidden?'编辑问题单':'收起编辑'};
+  $('[data-copy]',r).onclick=()=>{
+    const {dev,test}=state(r);
+    if((dev||test)&&!confirm('复制内容将包含内部备注，请只分享给有权限的人员。继续复制吗？'))return;
+    copy(caseText(r))
+  };
+  const link=$('[data-link]',r);
+  if(link)link.onclick=()=>copy(location.href.split('#')[0]+'#'+r.id);
+  const detail=$('.inspect',r);if(detail)detail.ontoggle=expander;
+  for(const photo of $$('.proof',r))photo.onclick=()=>{shots=$$('.proof',r);show(shots.indexOf(photo))};
+}
+connectReview({rows,endpoint:REVIEW_SYNC_ENDPOINT,hash:async r=>r.dataset.sha,store,update,workflow});
+offsets();update();jump();
+
+</script></body></html>
